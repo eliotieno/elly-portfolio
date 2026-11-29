@@ -14,6 +14,7 @@ import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/libre-franklin/wght.css';
 import FrameMap from '../components/home/FrameMap.astro';
 import MiniDash from '../components/home/MiniDash.astro';
+import BoundaryScenes from '../components/BoundaryScenes.astro';
 
 const title = 'Elly Otieno: GIS and data analyst in Nairobi';
 const description =
@@ -56,19 +57,6 @@ const tools = [
   ['jupyter', 'Jupyter', 'Step-by-step analysis'],
 ];
 
-const lanes = {
-  layout: 'lanes',
-  alt: 'A farm boundary recorded on a phone goes through the checking rules and lands on one of three lists: confirm, review or retake.',
-  ground: 'none',
-  motion: { pulse: 'none' },
-  input: { label: 'Phone app', icon: 'ui:smartphone', sub: 'Boundary' },
-  core: { label: 'Rules', icon: 'python' },
-  lanes: [
-    { label: 'Confirm', icon: 'ui:circle-check', done: true, sub: 'Looks right' },
-    { label: 'Review', icon: 'ui:eye', sub: 'In the office' },
-    { label: 'Retake', icon: 'ui:map-pin', sub: 'Back to the field' },
-  ],
-};
 ---
 
 <!doctype html>
@@ -99,7 +87,6 @@ const lanes = {
     <link rel="stylesheet" href="/assets/motion/motion.css" />
     <link rel="stylesheet" href="/assets/layout/layout.css" />
     <link rel="stylesheet" href="/assets/icons/icon.css" />
-    <link rel="stylesheet" href="/assets/diagrams/diagram.css" />
     <style is:inline>
       :root {
         --p-bg: #f6f2e6; --p-surface: #ece6d6; --p-ink: #0c1311; --p-muted: #55594f;
@@ -239,13 +226,13 @@ const lanes = {
               <h2 id="method-h">How I check a farm boundary</h2>
               <ol class="steps">
                 <li>A field officer walks the edge of the farm with a phone app and records the boundary.</li>
-                <li>My checking rules, written in Python, test its shape, its size and whether it overlaps a neighbour.</li>
-                <li>Each boundary goes on one list: confirm, review or retake. A person makes every final call.</li>
+                <li>My checking rules, written in Python, test its shape and size, and whether it overlaps a neighbour, a road, a river or a forest.</li>
+                <li>Where a road or river crosses a farm, its corridor is cut out: the farm stays one record in two parts. A farm inside a forest reserve is checked on the ground and removed.</li>
               </ol>
               <p><a class="link" href="/work/polygon-qa/">Read the full project</a></p>
             </div>
-            <div class="panel span-6 start-7 method-panel">
-              <div class="dg" data-dg-still data-diagram={JSON.stringify(lanes)}></div>
+            <div class="span-6 start-7 method-panel">
+              <BoundaryScenes id="bs-home" />
             </div>
           </div>
         </div>
@@ -332,7 +319,6 @@ const lanes = {
     <script is:inline type="module" src="/assets/system.js"></script>
     <script is:inline type="module" src="/assets/motion/motion.js"></script>
     <script is:inline type="module" src="/assets/layout/layout.js"></script>
-    <script is:inline type="module" src="/assets/diagrams/mount.js"></script>
   </body>
 </html>
 
@@ -379,7 +365,7 @@ const lanes = {
   .figures__detail { order: 3; margin: 4px 0 0; color: var(--p-muted); max-width: 32ch; }
 
   .work-frame { position: relative; overflow: hidden; height: 100%; min-height: 480px; padding: 0; border: 1px solid color-mix(in srgb, var(--p-ink) 14%, transparent); }
-  .method-panel { min-height: 600px; display: grid; }
+  .method-panel { height: min(620px, calc(100svh - 240px)); min-height: 440px; }
   .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 16px; max-width: 46ch; }
   .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; }
   .steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--p-ink) 25%, transparent); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -438,7 +424,7 @@ const lanes = {
     #dashboard .t-lead { display: none; }
     #dashboard .grid.fill { align-content: start; grid-template-rows: auto auto; }
     .work-frame { min-height: 430px; height: 430px; }
-    .method-panel { min-height: 380px; }
+    .method-panel { height: 460px; min-height: 0; }
     .felt__map .maplibregl-ctrl-top-right, .felt__map .maplibregl-ctrl-bottom-left { display: none; }
   }
 </style>

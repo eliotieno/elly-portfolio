@@ -1,0 +1,382 @@
+---
+// Three short animations of how a farm boundary is cleaned, drawn as one small SVG (no map tiles, no WebGL):
+//  - road: a road crosses the farm, its corridor is cut out; the farm stays one record in two parts
+//  - river: the same for a river
+//  - forest: a farm inside a forest reserve is flagged, checked on the ground and removed
+// Plays only while on screen; a pause button stops it; reduced motion shows each scene's end state.
+const { id = 'bs' } = Astro.props;
+const FARM = 'M150,110 L330,82 L470,128 L498,250 L430,330 L250,342 L140,290 L118,190 Z';
+const ROAD = 'M20,372 C200,300 330,250 400,190 S560,70 640,40';
+const RIVER = 'M0,150 C90,130 150,200 240,195 S380,140 450,215 S560,300 640,280';
+const FOREST = 'M70,70 C180,40 420,30 560,58 C620,120 615,250 575,350 C430,380 230,378 95,352 C50,260 45,150 70,70 Z';
+const FARM2 = 'M250,150 L380,136 L424,226 L366,292 L262,284 L228,208 Z';
+const scenes = [
+  ['road', 'Road'],
+  ['river', 'River'],
+  ['forest', 'Forest'],
+];
+---
+
+<div class="bs" data-bs>
+  <div class="bs__bar">
+    <div class="bs__chips" role="group" aria-label="Choose an example">
+      {scenes.map(([k, label], i) => <button type="button" data-go={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+    </div>
+    <button type="button" class="bs__pause" data-pause aria-label="Pause the animation">Pause</button>
+  </div>
+
+  <svg class="bs__svg" viewBox="0 0 640 400" role="img" aria-labelledby={`${id}-desc`}>
+    <desc id={`${id}-desc`}>
+      Three examples. A road crosses a farm boundary and the road corridor is cut out, leaving one farm in two parts with the
+      same farm ID. A river does the same. A farm drawn inside a forest reserve is flagged, checked on the ground and removed.
+    </desc>
+    <defs>
+      <pattern id={`${id}-field`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+        <path d="M0 7h14" stroke="#1f5f3a" stroke-opacity="0.22" stroke-width="1" />
+      </pattern>
+      <pattern id={`${id}-trees`} width="26" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="7" cy="7" r="5" fill="#5f7f4c" fill-opacity="0.55" />
+        <circle cx="20" cy="18" r="6" fill="#5f7f4c" fill-opacity="0.45" />
+      </pattern>
+      <clipPath id={`${id}-clip-farm`}><path d={FARM} /></clipPath>
+      <mask id={`${id}-cut-road`} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="400">
+        <rect width="640" height="400" fill="white" />
+        <path d={ROAD} fill="none" stroke="black" stroke-width="0" stroke-linecap="butt" data-r="cut" />
+      </mask>
+      <mask id={`${id}-cut-river`} maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="400">
+        <rect width="640" height="400" fill="white" />
+        <path d={RIVER} fill="none" stroke="black" stroke-width="0" data-r="cut" />
+      </mask>
+    </defs>
+
+    <rect width="640" height="400" fill="#f3eddf" />
+    <g class="bs__contours" fill="none" stroke="#b4a37f" stroke-opacity="0.35">
+      <path d="M-20,60 C120,20 300,70 420,30 S600,10 680,40" />
+      <path d="M-20,380 C140,330 260,390 420,350 S600,330 680,370" />
+      <path d="M-20,20 C160,-10 320,30 680,0" />
+    </g>
+
+    <!-- ROAD -->
+    <g data-scene="road">
+      <g mask={`url(#${id}-cut-road)`}>
+        <path d={FARM} fill={`url(#${id}-field)`} data-r="fill" />
+        <path d={FARM} fill="#1f5f3a" fill-opacity="0.12" data-r="fill" />
+        <path d={FARM} fill="none" stroke="#1f5f3a" stroke-width="2.5" stroke-linejoin="round" pathLength="1" data-r="line" />
+        <g clip-path={`url(#${id}-clip-farm)`}>
+          <path d={ROAD} fill="none" stroke="#1f5f3a" stroke-width="0" data-r="edge" />
+        </g>
+      </g>
+      <g data-r="way">
+        <path d={ROAD} fill="none" stroke="#8a7f68" stroke-width="16" pathLength="1" data-r="draw" />
+        <path d={ROAD} fill="none" stroke="#e9e1cd" stroke-width="13" pathLength="1" data-r="draw" />
+        <path d={ROAD} fill="none" stroke="#fbf8f0" stroke-width="1.2" stroke-dasharray="6 7" data-r="dash" />
+      </g>
+      <g clip-path={`url(#${id}-clip-farm)`}>
+        <path d={ROAD} fill="none" stroke="#c0782a" stroke-width="30" stroke-opacity="0.55" data-r="hi" />
+      </g>
+      <text x="560" y="98" class="bs__name" transform="rotate(-24 560 98)">Road</text>
+      <g data-r="tag">
+        <path d="M300,170 L300,40 M440,290 L440,40" stroke="#0c1311" stroke-width="1" stroke-dasharray="3 4" fill="none" />
+        <circle cx="300" cy="170" r="4" fill="#0c1311" /><circle cx="440" cy="290" r="4" fill="#0c1311" />
+        <rect x="236" y="18" width="268" height="34" rx="8" fill="#fbf8f0" stroke="#0c1311" stroke-opacity="0.2" />
+        <text x="370" y="40" text-anchor="middle" class="bs__tag">Farm 1043 · one record, two parts</text>
+      </g>
+    </g>
+
+    <!-- RIVER -->
+    <g data-scene="river">
+      <g mask={`url(#${id}-cut-river)`}>
+        <path d={FARM} fill={`url(#${id}-field)`} data-r="fill" />
+        <path d={FARM} fill="#1f5f3a" fill-opacity="0.12" data-r="fill" />
+        <path d={FARM} fill="none" stroke="#1f5f3a" stroke-width="2.5" stroke-linejoin="round" pathLength="1" data-r="line" />
+        <g clip-path={`url(#${id}-clip-farm)`}>
+          <path d={RIVER} fill="none" stroke="#1f5f3a" stroke-width="0" data-r="edge" />
+        </g>
+      </g>
+      <g data-r="way">
+        <path d={RIVER} fill="none" stroke="#a9c6c9" stroke-width="14" stroke-linecap="round" pathLength="1" data-r="draw" />
+        <path d={RIVER} fill="none" stroke="#c9dbdc" stroke-width="7" stroke-linecap="round" pathLength="1" data-r="draw" />
+        <path d={RIVER} fill="none" stroke="#fbf8f0" stroke-opacity="0.8" stroke-width="1.4" stroke-dasharray="2 18" data-r="flow" />
+      </g>
+      <g clip-path={`url(#${id}-clip-farm)`}>
+        <path d={RIVER} fill="none" stroke="#c0782a" stroke-width="28" stroke-opacity="0.55" data-r="hi" />
+      </g>
+      <text x="40" y="126" class="bs__name bs__name--water">River</text>
+      <g data-r="tag">
+        <path d="M310,130 L310,40 M330,280 L330,372" stroke="#0c1311" stroke-width="1" stroke-dasharray="3 4" fill="none" />
+        <circle cx="310" cy="130" r="4" fill="#0c1311" /><circle cx="330" cy="280" r="4" fill="#0c1311" />
+        <rect x="186" y="18" width="268" height="34" rx="8" fill="#fbf8f0" stroke="#0c1311" stroke-opacity="0.2" />
+        <text x="320" y="40" text-anchor="middle" class="bs__tag">Farm 2210 · one record, two parts</text>
+      </g>
+    </g>
+
+    <!-- FOREST -->
+    <g data-scene="forest">
+      <g data-r="wood">
+        <path d={FOREST} fill="#dfe5cc" />
+        <path d={FOREST} fill={`url(#${id}-trees)`} />
+        <path d={FOREST} fill="none" stroke="#5f7f4c" stroke-width="2" stroke-dasharray="8 6" />
+      </g>
+      <text x="96" y="100" class="bs__name bs__name--wood">Forest reserve</text>
+      <g data-r="plot">
+        <path d={FARM2} fill="#1f5f3a" fill-opacity="0.18" data-r="fill" />
+        <path d={FARM2} fill="none" stroke="#1f5f3a" stroke-width="2.5" stroke-linejoin="round" pathLength="1" data-r="line" />
+      </g>
+      <path d={FARM2} fill="#c0782a" fill-opacity="0.5" data-r="hi" />
+      <path d={FARM2} fill="#fbf8f0" fill-opacity="0.55" stroke="#a5611c" stroke-width="3" stroke-dasharray="7 6" data-r="ghost" />
+      <g data-r="tag">
+        <rect x="238" y="306" width="184" height="34" rx="8" fill="#fbf8f0" stroke="#c0782a" stroke-opacity="0.6" />
+        <text x="330" y="328" text-anchor="middle" class="bs__tag" data-r="tagtext">100% inside the forest</text>
+      </g>
+    </g>
+  </svg>
+
+  <p class="bs__status" aria-live="polite" data-status>A farm boundary, as recorded in the field</p>
+</div>
+
+<style>
+  .bs {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    height: 100%;
+    padding: 16px;
+    background: #fbf8f0;
+    border: 1px solid color-mix(in srgb, #0c1311 14%, transparent);
+    border-radius: 16px;
+    color: #0c1311;
+    font-family: var(--font-text, var(--sans));
+  }
+
+  .bs__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bs__chips {
+    display: flex;
+    gap: 4px;
+  }
+
+  .bs button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, #0c1311 16%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    color: #55594f;
+    font: 500 13px/1 var(--font-text, var(--sans));
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .bs button:hover {
+    color: #0c1311;
+  }
+
+  .bs button[aria-pressed='true'] {
+    background: #0c1311;
+    border-color: #0c1311;
+    color: #fbf8f0;
+  }
+
+  .bs button:focus-visible {
+    outline: 2px solid #1f5f3a;
+    outline-offset: 2px;
+  }
+
+  .bs__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 10px;
+  }
+
+  .bs__status {
+    margin: 0;
+    min-height: 1.5em;
+    font: 400 18px/1.35 var(--font-display, var(--display));
+  }
+
+  .bs__name {
+    font: 500 13px var(--font-text, var(--sans));
+    fill: #6d6352;
+    letter-spacing: 0.04em;
+  }
+
+  .bs__name--water {
+    fill: #4f7f88;
+  }
+
+  .bs__name--wood {
+    fill: #4d6a3c;
+  }
+
+  .bs__tag {
+    font: 500 14px var(--font-text, var(--sans));
+    fill: #0c1311;
+  }
+
+  [data-scene] {
+    display: none;
+  }
+
+  [data-scene].on {
+    display: inline;
+  }
+</style>
+
+<script>
+  const roots = document.querySelectorAll('[data-bs]');
+  roots.forEach(start);
+
+  function start(root) {
+    const $ = (s, el = root) => el.querySelector(s);
+    const $$ = (s, el) => [...el.querySelectorAll(s)];
+    const status = $('[data-status]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const order = ['road', 'river', 'forest'];
+    const CUT = { road: 26, river: 22 };
+    let current = 'road';
+    let timers = [];
+    let paused = false;
+    let visible = false;
+    let ran = false;
+
+    const ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+    const anim = (els, frames, ms, delay = 0) =>
+      [].concat(els).filter(Boolean).forEach((el) => el.animate(frames, { duration: reduced ? 0 : ms, delay: reduced ? 0 : delay, fill: 'forwards', easing: ease }));
+    const at = (ms, fn) => timers.push(setTimeout(fn, reduced ? 0 : ms));
+    const say = (t) => (status.textContent = t);
+
+    function clear() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      root.querySelectorAll('svg *').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    }
+
+    // The start of every scene: outlines undrawn, cuts closed, tags hidden.
+    function reset(sc) {
+      $$('[data-r="line"], [data-r="draw"]', sc).forEach((el) => {
+        el.style.strokeDasharray = '1 1';
+        el.style.strokeDashoffset = '1';
+      });
+      $$('[data-r="fill"], [data-r="hi"], [data-r="tag"], [data-r="ghost"]', sc).forEach((el) => (el.style.opacity = '0'));
+      $$('[data-r="dash"], [data-r="flow"]', sc).forEach((el) => (el.style.opacity = '0'));
+      $$('[data-r="plot"], [data-r="wood"]', sc).forEach((el) => (el.style.opacity = '1'));
+    }
+
+    function crossing(kind) {
+      const sc = $(`[data-scene="${kind}"]`);
+      const cut = $(`mask[id$="cut-${kind}"] [data-r="cut"]`);
+      const way = kind === 'road' ? 'road' : 'river';
+      reset(sc);
+      cut.style.strokeWidth = '0';
+      $('[data-r="edge"]', sc).style.strokeWidth = '0';
+      say('A farm boundary, as recorded in the field');
+      anim($('[data-r="line"]', sc), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 1300);
+      anim($$('[data-r="fill"]', sc), [{ opacity: 0 }, { opacity: 1 }], 700, 800);
+      at(1500, () => {
+        say(`A ${way} runs straight through it`);
+        anim($$('[data-r="draw"]', sc), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 1100);
+        anim($$('[data-r="dash"], [data-r="flow"]', sc), [{ opacity: 0 }, { opacity: 1 }], 400, 900);
+      });
+      at(2800, () => {
+        say(`The boundary covers the ${way}: that ground is not farmland`);
+        anim($('[data-r="hi"]', sc), [{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0.45 }, { opacity: 0.9 }], 1100);
+      });
+      at(4100, () => {
+        say(`Cut the ${way} corridor out of the boundary`);
+        anim(cut, [{ strokeWidth: 0 }, { strokeWidth: CUT[kind] }], 800);
+        anim($('[data-r="edge"]', sc), [{ strokeWidth: 0 }, { strokeWidth: CUT[kind] + 3 }], 800);
+        anim($('[data-r="hi"]', sc), [{ opacity: 0.9 }, { opacity: 0 }], 600, 300);
+      });
+      at(5200, () => {
+        say('Still one farm: two parts, one record, the same farm ID');
+        anim($('[data-r="tag"]', sc), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 600);
+      });
+      if (kind === 'river' && !reduced) {
+        const flow = $('[data-r="flow"]', sc);
+        flow.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -40 }], { duration: 1600, iterations: Infinity });
+      }
+      return 8600;
+    }
+
+    function forest() {
+      const sc = $('[data-scene="forest"]');
+      reset(sc);
+      $('[data-r="tagtext"]', sc).textContent = '100% inside the forest';
+      say('A farm boundary, as recorded in the field');
+      anim($('[data-r="wood"]', sc), [{ opacity: 0 }, { opacity: 1 }], 900);
+      anim($('[data-r="line"]', sc), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 1100, 500);
+      anim($('[data-r="fill"]', sc), [{ opacity: 0 }, { opacity: 1 }], 600, 1100);
+      at(1900, () => {
+        say('The checks find it sits wholly inside a forest reserve');
+        anim($('[data-r="hi"]', sc), [{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0.35 }, { opacity: 0.85 }, { opacity: 0.5 }], 1400);
+        anim($('[data-r="tag"]', sc), [{ opacity: 0 }, { opacity: 1 }], 500, 300);
+      });
+      at(3700, () => {
+        say('Flagged, then checked on the ground by the field team');
+        $('[data-r="tagtext"]', sc).textContent = 'Confirmed on the ground';
+      });
+      at(5300, () => {
+        say('Confirmed: the farm is removed from the register');
+        anim($('[data-r="plot"]', sc), [{ opacity: 1 }, { opacity: 0 }], 900);
+        anim($('[data-r="hi"]', sc), [{ opacity: 0.5 }, { opacity: 0 }], 900);
+        anim($('[data-r="ghost"]', sc), [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.85 }], 1200);
+        $('[data-r="tagtext"]', sc).textContent = 'Removed';
+      });
+      return 8600;
+    }
+
+    function play(kind) {
+      clear();
+      current = kind;
+      ran = true;
+      root.querySelectorAll('[data-scene]').forEach((g) => g.classList.toggle('on', g.dataset.scene === kind));
+      root.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === kind)));
+      const length = kind === 'forest' ? forest() : crossing(kind);
+      if (!reduced) at(length, () => !paused && visible && play(order[(order.indexOf(kind) + 1) % order.length]));
+    }
+
+    root.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) {
+        paused = false;
+        setPause(false);
+        play(go.dataset.go);
+      }
+      if (e.target.closest('[data-pause]')) {
+        paused = !paused;
+        setPause(paused);
+        if (paused) {
+          timers.forEach(clearTimeout);
+          timers = [];
+          root.querySelectorAll('svg *').forEach((el) => el.getAnimations().forEach((a) => a.pause()));
+        } else play(current);
+      }
+    });
+
+    function setPause(p) {
+      const b = $('[data-pause]');
+      b.textContent = p ? 'Play' : 'Pause';
+      b.setAttribute('aria-label', p ? 'Play the animation' : 'Pause the animation');
+    }
+
+    // Runs only while on screen; it starts from the current scene when it comes back.
+    new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+        if (visible && !paused) play(current);
+        else if (!visible) clear();
+      },
+      { threshold: 0.35 },
+    ).observe(root);
+    if (reduced) play('road');
+    if (reduced) $('[data-pause]').hidden = true;
+    void ran;
+  }
+</script>

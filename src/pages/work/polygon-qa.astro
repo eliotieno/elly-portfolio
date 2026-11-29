@@ -1,6 +1,7 @@
 ---
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import QaMap from '../../components/QaMap.astro';
+import BoundaryScenes from '../../components/BoundaryScenes.astro';
 ---
 
 <CaseStudy
@@ -33,7 +34,9 @@ import QaMap from '../../components/QaMap.astro';
         roads and buildings. Satellite image checks come second. An AI review of the image comes third and only advises.
       </p>
       <p>
-        Each boundary lands on one of three lists. List A passed, and the office spot-checks a sample. List B needs a
+        Where a road or a river crosses a farm, the corridor is cut out of the boundary. The farm stays one record, with
+        the same farm ID and details, in two parts. A farm that falls inside a forest reserve is checked on the ground, and
+        removed if the check confirms it. Each boundary lands on one of three lists. List A passed, and the office spot-checks a sample. List B needs a
         person to look and decide. List C is a confirmed problem that goes back for correction. A person still decides
         on every boundary, and every decision is logged.
       </p>
@@ -42,6 +45,15 @@ import QaMap from '../../components/QaMap.astro';
         through three steps, downloads its own reference layers for the chosen area, and writes an Excel flag report, a
         flagged map file and a run log.
       </p>
+    </div>
+  </section>
+
+  <section class="demo" aria-labelledby="cuts-h">
+    <div class="demo-head">
+      <h2 class="label" id="cuts-h">What happens when a road, a river or a forest is in the way</h2>
+    </div>
+    <div class="scenes">
+      <BoundaryScenes id="bs-qa" />
     </div>
   </section>
 
@@ -80,3 +92,17 @@ import QaMap from '../../components/QaMap.astro';
     </div>
   </section>
 </CaseStudy>
+
+<style>
+  .scenes {
+    height: min(640px, 75vh);
+    min-height: 460px;
+  }
+
+  @media (max-width: 760px) {
+    .scenes {
+      height: 480px;
+      min-height: 0;
+    }
+  }
+</style>
