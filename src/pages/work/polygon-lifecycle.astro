@@ -2,40 +2,40 @@
 import CaseStudy from '../../layouts/CaseStudy.astro';
 
 const stages = [
-  ['Collection', 'A field officer walks the boundary in TaroWorks. The form rejects invalid shapes and missing fields on the spot.'],
-  ['Conversion', 'The TaroWorks export is converted to GeoJSON, Shapefile and KML for office use.'],
+  ['Collection', 'A field officer walks the boundary with TaroWorks, a phone app for field data. The form rejects invalid shapes and missing fields on the spot.'],
+  ['Conversion', 'The phone data is converted to standard map files (GeoJSON, Shapefile and KML) for office use.'],
   ['Office review', 'GIS checks size, shape, overlaps and position against reference layers, and works through a fixed order of fixes.'],
-  ['Retake', 'If the boundary has to change, the officer picks one reason from a fixed list. The old polygon is kept.'],
-  ['Approval and overwrite', 'Field staff confirm the polygon matches the ground. Only then does it replace the old one, which stays in the history.'],
+  ['Retake', 'If the boundary has to change, the officer picks one reason from a fixed list. The old boundary is kept.'],
+  ['Approval and overwrite', 'Field staff confirm the boundary matches the ground. Only then does it replace the old one, which stays in the history.'],
 ];
 const retake = [
   'Officer selects a retake reason during a farm visit',
-  'New boundary captured; previous polygon retained',
+  'New boundary captured; previous boundary kept',
   'System compares old and new area and tests the change against the reason',
-  'MEL reviews any flag on site',
+  'The monitoring and evaluation team checks any flag on site',
   'GIS validates the geometry',
   'Field staff approve, or send it back for another retake',
-  'Approved polygon becomes the record; the prior version stays in the history',
+  'Approved boundary becomes the record; the prior version stays in the history',
 ];
 ---
 
 <CaseStudy
   slug="polygon-lifecycle"
   facts={[
-    ['Where', 'Trees for the Future, Kenya'],
+    ['Where', 'Kenya'],
     ['Tools', 'TaroWorks, Salesforce, ArcGIS Pro, KML for field review'],
-    ['Standards', 'Verra VM0042 and VM0047'],
+    ['Standards', 'Verra carbon standards VM0042 and VM0047'],
   ]}
 >
   <section class="split">
     <h2 class="label">Problem</h2>
     <div class="prose">
       <p>
-        A farm polygon is the unit of carbon accounting. If a boundary changes with no record of why, the area changes,
+        A farm boundary is the unit of carbon accounting. If a boundary changes with no record of why, the area changes,
         the additionality check changes and the audit trail breaks.
       </p>
       <p>
-        Polygons were collected, converted, reviewed and retaken by different people, and there was no single written
+        Boundaries were collected, converted, reviewed and retaken by different people, and there was no single written
         standard that covered the whole chain.
       </p>
     </div>
@@ -45,7 +45,7 @@ const retake = [
     <h2 class="label">What I did</h2>
     <div class="prose">
       <p>
-        I wrote a master SOP that follows a polygon through five stages, with roles, known issues and a register of
+        I wrote a master SOP (standard operating procedure) that follows a boundary through five stages, with roles, known issues and a register of
         open questions. One rule governs it: nothing is overwritten before approval, and every change carries exactly
         one stated reason.
       </p>
@@ -80,12 +80,12 @@ const retake = [
     <h2 class="label">Result</h2>
     <div class="prose">
       <p>
-        Review identified 829 polygons that needed retaking, for three reasons: placement errors, too much existing
-        tree cover, and relocation. Programme managers and field officers reviewed the cleaned polygons and confirmed
-        each against the ground before anything was overwritten. Field teams received updated KML files at each stage.
+        Review identified 829 boundaries that needed retaking, for three reasons: placement errors, too much existing
+        tree cover, and relocation. Program managers and field officers reviewed the cleaned boundaries and confirmed
+        each against the ground before anything was overwritten. Field teams received updated map files at each stage.
       </p>
       <p>
-        All 35 project units went from no GIS to meeting the GIS requirements of VM0042 and VM0047, with documentation
+        All 35 project areas went from no GIS to meeting the GIS requirements of VM0042 and VM0047, with documentation
         that was audit-ready under VM0042.
       </p>
     </div>
@@ -96,7 +96,7 @@ const retake = [
     <div class="prose">
       <p>
         The SOP was written for Kenya as a model that can extend to Uganda and Tanzania. The route for sending a
-        rejected polygon back to the field still needs a proper interface.
+        rejected boundary back to the field still needs a proper interface.
       </p>
     </div>
   </section>

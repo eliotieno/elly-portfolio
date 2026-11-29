@@ -1,14 +1,14 @@
 // Shared by the map and chart demos.
 
-// The site and the basemap are both dark, so map layers use the dark tokens directly.
-export const INK = '#f1ecde';
-export const ACCENT = '#8fd18a';
-export const MID = '#d9d77c'; // the middle of the walking-time scale, between ACCENT and WARM
-export const GREY = '#8f958c';
-export const WARM = '#e3a657';
-export const BG = '#0c1311';
+// The site and the basemap are both light (a paper map), so map layers use the light tokens directly.
+export const INK = '#0c1311';
+export const ACCENT = '#1f5f3a';
+export const MID = '#7a8f3a'; // the middle of the walking-time scale, between ACCENT and WARM
+export const GREY = '#8c8a80';
+export const WARM = '#c0782a';
+export const BG = '#fbf8f0';
 
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/dark';
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 // Public elevation tiles (Mapzen Terrain Tiles on AWS Open Data). Hillshade, 3D relief and contours all come from these.
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 const TERRAIN_CREDIT = 'Elevation: Mapzen Terrain Tiles';
@@ -35,30 +35,30 @@ export function whenVisible(el, fn) {
 }
 
 /**
- * The public basemap, recoloured to the site's palette: spruce ground, teal water, paper-coloured names.
+ * The public basemap, recoloured to the site's palette: a paper ground, grey-blue water, dark names.
  * Its sprite icons are dropped, since nothing here uses them.
  */
 function tune(style) {
   const paint = {
-    background: { 'background-color': BG },
-    water: { 'fill-color': '#12282f' },
-    waterway: { 'line-color': '#1d3f49' },
-    landcover_wood: { 'fill-color': '#11211a' },
-    landuse_park: { 'fill-color': '#11211a' },
-    landuse_residential: { 'fill-color': '#151d1a' },
-    building: { 'fill-color': '#151d1a', 'fill-outline-color': '#202a26' },
-    highway_path: { 'line-color': '#27322d' },
-    highway_minor: { 'line-color': '#222c28' },
-    highway_major_casing: { 'line-color': '#0c1311' },
-    highway_major_inner: { 'line-color': '#2b3631' },
-    highway_major_subtle: { 'line-color': '#2b3631' },
-    highway_motorway_casing: { 'line-color': '#0c1311' },
-    highway_motorway_inner: { 'line-color': '#35423c' },
-    highway_motorway_subtle: { 'line-color': '#2b3631' },
-    boundary_state: { 'line-color': '#4a5a50' },
-    'boundary_country_z0-4': { 'line-color': '#62756a' },
-    'boundary_country_z5-': { 'line-color': '#62756a' },
-    water_name: { 'text-color': '#6f9aa6', 'text-halo-color': BG },
+    background: { 'background-color': '#ece5d3' },
+    water: { 'fill-color': '#c9dbdc' },
+    waterway: { 'line-color': '#a9c6c9' },
+    landcover_wood: { 'fill-color': '#dfe2c8' },
+    landuse_park: { 'fill-color': '#dfe2c8' },
+    landuse_residential: { 'fill-color': '#e7dfcb' },
+    building: { 'fill-color': '#e2d9c4', 'fill-outline-color': '#d4c9b0' },
+    highway_path: { 'line-color': '#e9e1cd' },
+    highway_minor: { 'line-color': '#fbf8f0' },
+    highway_major_casing: { 'line-color': '#d8cfbb' },
+    highway_major_inner: { 'line-color': '#fbf8f0' },
+    highway_major_subtle: { 'line-color': '#fbf8f0' },
+    highway_motorway_casing: { 'line-color': '#d0c4aa' },
+    highway_motorway_inner: { 'line-color': '#fdfaf3' },
+    highway_motorway_subtle: { 'line-color': '#fbf8f0' },
+    boundary_state: { 'line-color': '#b3a98f' },
+    'boundary_country_z0-4': { 'line-color': '#9a8f7a' },
+    'boundary_country_z5-': { 'line-color': '#9a8f7a' },
+    water_name: { 'text-color': '#5b8790', 'text-halo-color': BG },
   };
   for (const l of style.layers) {
     Object.assign((l.paint ??= {}), paint[l.id]);
@@ -67,7 +67,7 @@ function tune(style) {
     if (l.layout?.['icon-image']) delete l.layout['icon-image'];
     if (l.id.startsWith('place') || l.id.startsWith('highway_name')) {
       const big = /city|country|state/.test(l.id);
-      Object.assign(l.paint, { 'text-color': big ? '#c5c3b3' : '#8f9689', 'text-halo-color': 'rgba(12,19,17,0.85)', 'text-halo-width': 1.2 });
+      Object.assign(l.paint, { 'text-color': big ? '#2f3530' : '#5d6158', 'text-halo-color': 'rgba(251,248,240,0.9)', 'text-halo-width': 1.2 });
     }
   }
   style.layers = style.layers.filter((l) => !l.id.startsWith('road_oneway'));
@@ -148,7 +148,7 @@ export async function addTerrain(map, gl, { relief = 0, contours = false } = {})
       id: 'hillshade',
       type: 'hillshade',
       source: 'dem-shade',
-      paint: { 'hillshade-shadow-color': '#02060a', 'hillshade-highlight-color': '#4a5f52', 'hillshade-accent-color': '#02060a', 'hillshade-exaggeration': 0.6 },
+      paint: { 'hillshade-shadow-color': '#9c8f72', 'hillshade-highlight-color': '#fffaf0', 'hillshade-accent-color': '#b3a684', 'hillshade-exaggeration': 0.6 },
     },
     under,
   );
@@ -173,7 +173,7 @@ export async function addTerrain(map, gl, { relief = 0, contours = false } = {})
         type: 'line',
         source: 'contours',
         'source-layer': 'contours',
-        paint: { 'line-color': '#c9b48a', 'line-opacity': ['match', ['get', 'level'], 1, 0.6, 0.3], 'line-width': ['match', ['get', 'level'], 1, 1.1, 0.6] },
+        paint: { 'line-color': '#b4a37f', 'line-opacity': ['match', ['get', 'level'], 1, 0.6, 0.3], 'line-width': ['match', ['get', 'level'], 1, 1.1, 0.6] },
       },
       under,
     );
@@ -184,7 +184,7 @@ export async function addTerrain(map, gl, { relief = 0, contours = false } = {})
       'source-layer': 'contours',
       filter: ['>', ['get', 'level'], 0],
       layout: { 'symbol-placement': 'line', 'text-size': 10, 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' m'], 'text-font': ['Noto Sans Regular'] },
-      paint: { 'text-color': '#c9b48a', 'text-opacity': 0.75, 'text-halo-color': BG, 'text-halo-width': 1.2 },
+      paint: { 'text-color': '#8a7a58', 'text-opacity': 0.75, 'text-halo-color': BG, 'text-halo-width': 1.2 },
     });
   }
 }

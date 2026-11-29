@@ -5,15 +5,15 @@ import Contours from '../components/Contours.astro';
 const instances = [
   ['Fish cage siting', 'Lake Victoria, during my degree', 'Where do the cages go so they stop failing'],
   ['Mosquito distribution', 'Kisumu East, 2019', 'Where should vector control start'],
-  ['Site suitability for expansion', 'Kisumu, Homa Bay and Migori', 'Where does the programme go next'],
+  ['Site suitability for expansion', 'Kisumu, Homa Bay and Migori', 'Where does the program go next'],
   ['Nursery placement', '18,055 farms in Kenya', 'Where do the nurseries go so everyone can walk to one'],
 ];
 const record = [
-  ['2023 to 2026', 'GIS and Data Analyst, Trees for the Future'],
-  ['2020 to 2023', 'GIS Analyst, Oakar Services, Nairobi'],
-  ['Degree', 'BTech Geoinformation Technology, Technical University of Kenya'],
+  ['May 2023 to December 2026', 'GIS and Data Analyst, Trees for the Future'],
+  ['February 2020 to April 2023', 'GIS Analyst, Oakar Services, Nairobi'],
+  ['Degree', 'BTech, Geoinformation Technology, Technical University of Kenya'],
   ['Membership', 'Graduate Member, Institution of Surveyors of Kenya'],
-  ['Licence', 'Remote Pilot Licence, Kenya Civil Aviation Authority'],
+  ['Licence', 'Licensed drone pilot (Remote Pilot Licence), Kenya Civil Aviation Authority'],
 ];
 ---
 
@@ -33,11 +33,11 @@ const record = [
         </p>
         <p>
           It struck me that the answer was probably already lying around. The lake is well studied, so its depths are
-          mapped and public. Wind data is public. Sentinel imagery is free. Nobody had put them together for this
+          mapped and public. Wind data is public. Satellite images from the European Sentinel satellites are free. Nobody had put them together for this
           question. That is why I enrolled in Geoinformation Technology.
         </p>
         <p>
-          During the degree I ran the analysis: depth, water movement, wind exposure. A few cages went in at the sites
+          During my degree I ran the analysis: depth, water movement and exposure to wind. A few cages went in at the sites
           I picked and they did well. The project stopped when the owner had a family emergency and had to step away.
         </p>
       </div>
@@ -82,7 +82,7 @@ const record = [
           }
         </dl>
         <p>
-          <a href="/work/">See the work</a> or write to <a href="mailto:eliotieno.ol@gmail.com">eliotieno.ol@gmail.com</a>.
+          <a href="/work/">See my projects</a>, <a href="mailto:eliotieno.ol@gmail.com">email me</a> or <a href="https://www.linkedin.com/in/ellyotieno/">message me on LinkedIn</a>.
         </p>
       </div>
     </section>
@@ -113,7 +113,7 @@ const record = [
 
   dl div {
     display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
     gap: 1rem;
     align-items: baseline;
     padding-block: 0.75rem;
@@ -122,6 +122,13 @@ const record = [
 
   dd {
     margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    dl div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
   }
 
   table.data td {

@@ -1,0 +1,221 @@
+---
+// The home page's dashboard window: three cards and one chart from the generated Program KPI data.
+// A bar click selects a project unit; the hero map follows it, and a farm click on the map selects it here.
+import data from '../../../public/data/kpi.json';
+---
+
+<div class="dash" data-dash>
+  <div class="dash__bar">
+    <div class="dash__chips" role="group" aria-label="Region">
+      <button type="button" data-region="" aria-pressed="true">All regions</button>
+      {data.regions.map((r) => <button type="button" data-region={r} aria-pressed="false">{r}</button>)}
+    </div>
+    <button type="button" class="dash__clear" data-clear hidden>Show all areas</button>
+  </div>
+  <dl class="dash__cards" data-cards></dl>
+  <p class="dash__label" data-scope aria-live="polite">Share of farmers visited this season, by project area</p>
+  <div class="dash__chart" data-chart></div>
+  <noscript><p>The chart needs JavaScript.</p></noscript>
+</div>
+
+<style>
+  .dash {
+    --ink: #0c1311;
+    --muted: #55594f;
+    --line: color-mix(in srgb, #0c1311 14%, #fbf8f0);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 16px;
+    padding: 24px;
+    background: #fbf8f0;
+    color: var(--ink);
+    font: 400 14px/1.4 var(--font-text);
+  }
+
+  .dash__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dash__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .dash button {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 13px/1 var(--font-text);
+    cursor: pointer;
+  }
+
+  .dash button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fbf8f0;
+  }
+
+  .dash__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+
+  .dash__cards div {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .dash__cards dt {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .dash__cards dd {
+    margin: 6px 0 0;
+    font: var(--display-weight) 28px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dash__label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .dash__chart {
+    min-height: 0;
+  }
+
+  .dash__chart :global(svg) {
+    display: block;
+    overflow: visible;
+    font: 400 12px var(--font-text);
+  }
+
+  @media (max-width: 639px) {
+    .dash {
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .dash__cards dd {
+      font-size: 22px;
+    }
+
+    .dash__cards div {
+      padding: 10px 12px;
+    }
+  }
+</style>
+
+<script>
+  import * as Plot from '@observablehq/plot';
+  import data from '../../../public/data/kpi.json';
+
+  const root = document.querySelector('[data-dash]');
+  if (root) start(root);
+
+  function start(root) {
+    const $ = (s) => root.querySelector(s);
+    const GREEN = '#1f5f3a';
+    const num = new Intl.NumberFormat('en');
+    const pct = (n) => `${(n * 100).toFixed(1)}%`;
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const units = data.units.map((u, i) => [u, i]);
+    let region = '';
+    let selected = window.__unitSel ?? null;
+
+    const inRegion = () => units.filter(([u]) => !region || u.region === region);
+    const scope = () => (selected === null ? inRegion() : units.filter(([, i]) => i === selected));
+
+    function cards() {
+      const us = scope().map(([u]) => u);
+      const base = sum(us.map((u) => u.base));
+      const visited = base - sum(us.map((u) => u.mix[3]));
+      const rows = [
+        ['Farmers taking part', num.format(base)],
+        ['Visited this season', pct(visited / base)],
+        ['Days with field visits', num.format(sum(us.map((u) => u.visitDays)))],
+      ];
+      $('[data-cards]').replaceChildren(
+        ...rows.map(([k, v]) => {
+          const d = document.createElement('div');
+          d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v }));
+          return d;
+        }),
+      );
+      $('[data-scope]').textContent = selected === null ? 'Share of farmers visited this season, by project area. Click a bar.' : `Project area ${selected + 1} selected. The map above shows its farms.`;
+      $('[data-clear]').hidden = selected === null;
+    }
+
+    function chart() {
+      const box = $('[data-chart]');
+      const rows = inRegion().map(([u, i]) => ({ name: String(Number(u.name.replace('Unit ', ''))), i, share: 1 - u.mix[3] / u.base }));
+      const w = box.clientWidth || 560;
+      const h = Math.max(140, box.clientHeight || 260);
+      const plot = Plot.plot({
+        width: w,
+        height: h,
+        marginLeft: 36,
+        marginBottom: 28,
+        style: { background: 'transparent', color: '#0c1311' },
+        x: { label: null, tickSize: 0, type: 'band', domain: rows.map((r) => r.name) },
+        y: { label: null, domain: [0, 1], tickFormat: (d) => `${Math.round(d * 100)}%`, ticks: 4, grid: true },
+        marks: [
+          Plot.barY(rows, {
+            x: 'name',
+            y: 'share',
+            fill: (r) => (selected === null || r.i === selected ? GREEN : '#0c1311'),
+            fillOpacity: (r) => (selected === null || r.i === selected ? 0.9 : 0.15),
+            rx: 3,
+          }),
+          Plot.tip(rows, Plot.pointerX({ x: 'name', y: 'share', title: (r) => `Project area ${r.name}\n${pct(r.share)} visited` })),
+        ],
+      });
+      plot.addEventListener('click', () => {
+        const v = plot.value;
+        if (!v) return;
+        set(selected === v.i ? null : v.i);
+      });
+      plot.style.cursor = 'pointer';
+      box.replaceChildren(plot);
+    }
+
+    function set(u, fromMap) {
+      selected = u;
+      cards();
+      chart();
+      if (!fromMap) window.dispatchEvent(new CustomEvent('unit:select', { detail: { unit: u, from: 'dashboard' } }));
+    }
+
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-region]');
+      if (b) {
+        region = b.dataset.region;
+        for (const x of root.querySelectorAll('[data-region]')) x.setAttribute('aria-pressed', String(x === b));
+        if (selected !== null && region && data.units[selected].region !== region) set(null);
+        else {
+          cards();
+          chart();
+        }
+      }
+      if (e.target.closest('[data-clear]')) set(null);
+    });
+    window.addEventListener('unit:select', (e) => e.detail.from === 'map' && set(e.detail.unit, true));
+    new ResizeObserver(() => chart()).observe($('[data-chart]'));
+    cards();
+    chart();
+  }
+</script>

@@ -8,16 +8,16 @@ const fault = (s) => s.replaceAll('_', ' ');
 
 <section class="demo" data-qa aria-labelledby="qa-h">
   <div class="demo-head">
-    <h2 class="label" id="qa-h">Rule engine output on its synthetic fault suite</h2>
+    <h2 class="label" id="qa-h">Checking rules on their test boundaries</h2>
     <ul class="controls key">
-      <li><i class="a"></i> Queue A, quick confirm</li>
-      <li><i class="b"></i> Queue B, review</li>
-      <li><i class="c"></i> Queue C, fix</li>
+      <li><i class="a"></i> List A, quick confirm</li>
+      <li><i class="b"></i> List B, review</li>
+      <li><i class="c"></i> List C, fix</li>
     </ul>
   </div>
   <div class="tour">
     <button type="button" class="label" data-prev aria-label="Previous polygon">Previous</button>
-    <p data-note aria-live="polite">Step through the polygons, or click one on the map or in the table.</p>
+    <p data-note aria-live="polite">Step through the boundaries, or click one on the map or in the table.</p>
     <button type="button" class="label" data-next aria-label="Next polygon">Next</button>
   </div>
   <div class="map" data-map>
@@ -27,10 +27,10 @@ const fault = (s) => s.replaceAll('_', ' ');
     <table class="data">
       <thead>
         <tr>
-          <th>Polygon</th>
+          <th>Boundary</th>
           <th class="text">Fault planted</th>
           <th class="text">Flags raised</th>
-          <th>Queue</th>
+          <th>List</th>
         </tr>
       </thead>
       <tbody>
@@ -52,7 +52,7 @@ const fault = (s) => s.replaceAll('_', ' ');
     </table>
   </div>
   <p class="demo-foot label">
-    {rows.length} generated polygons, each built to trip one check or none. No real farms.
+    {rows.length} test boundaries, each built to trip one check or none.
   </p>
 </section>
 
@@ -161,30 +161,31 @@ const fault = (s) => s.replaceAll('_', ' ');
       const p = f.properties;
       map.setFilter('qa-on', ['==', ['id'], at]);
       root.querySelectorAll('[data-row]').forEach((tr) => tr.classList.toggle('on', Number(tr.dataset.row) === at));
-      root.querySelector('[data-note]').textContent = `${p.fg_id}, queue ${p.suggested_queue}. ${p.flag_notes || 'No flags raised.'}`;
+      root.querySelector('[data-note]').textContent = `${p.fg_id}, list ${p.suggested_queue}. ${p.flag_notes || 'No flags raised.'}`;
       popup?.remove();
       popup = new gl.Popup({ maxWidth: '19rem', offset: 14, focusAfterOpen: false })
         .setLngLat(f.geometry.coordinates[0].reduce((a, c) => (c[1] > a[1] ? c : a)))
         .setDOMContent(
-          popBody(`Polygon ${p.fg_id}`, [
+          popBody(`Boundary ${p.fg_id}`, [
             ['Fault planted', String(p.fault).replaceAll('_', ' ')],
             ['Flags raised', p.flags ? String(p.flags).replaceAll(';', ', ') : 'none'],
             ['Area', `${p.area_ha} ha`],
-            ['Queue', p.suggested_queue],
+            ['List', p.suggested_queue],
           ]),
         )
         .addTo(map);
       if (fly) map.fitBounds(boundsOf(f.geometry.coordinates[0]), { padding: 110, maxZoom: 17, duration: reduced ? 0 : 1100 });
     }
 
-    map.on('load', () => {
+    // The style is enough to draw the boundaries; 'load' would also wait for every basemap tile.
+    const init = () => {
       map.addSource('qa', { type: 'geojson', data });
       const colour = ['match', ['get', 'suggested_queue'], 'A', ACCENT, 'B', GREY, WARM];
       map.addLayer({ id: 'qa-fill', type: 'fill', source: 'qa', paint: { 'fill-color': colour, 'fill-opacity': 0.5 } });
       map.addLayer({ id: 'qa-line', type: 'line', source: 'qa', paint: { 'line-color': colour, 'line-width': 1.5 } });
       map.addLayer({ id: 'qa-on', type: 'line', source: 'qa', filter: ['==', ['id'], -1], paint: { 'line-color': INK, 'line-width': 2.5 } });
       // Every corner as a dot once zoomed in, the way an editor shows vertices. A spike or a stray point is then plain to see.
-      map.addLayer({ id: 'qa-vertex', type: 'circle', source: 'qa', minzoom: 14, paint: { 'circle-radius': 2.6, 'circle-color': INK, 'circle-stroke-color': '#0c1311', 'circle-stroke-width': 1 } });
+      map.addLayer({ id: 'qa-vertex', type: 'circle', source: 'qa', minzoom: 14, paint: { 'circle-radius': 2.6, 'circle-color': INK, 'circle-stroke-color': '#fbf8f0', 'circle-stroke-width': 1 } });
 
       map.on('click', 'qa-fill', (e) => go(e.features[0].id, false));
       map.on('mouseenter', 'qa-fill', () => (map.getCanvas().style.cursor = 'pointer'));
@@ -195,6 +196,8 @@ const fault = (s) => s.replaceAll('_', ' ');
         go(b.dataset.go !== undefined ? Number(b.dataset.go) : at + (b.matches('[data-next]') ? 1 : at < 0 ? 0 : -1));
         if (b.dataset.go !== undefined) root.querySelector('[data-map]').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       });
-    });
+    };
+    if (map.isStyleLoaded()) init();
+    else map.once('style.load', init);
   });
 </script>

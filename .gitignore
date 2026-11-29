@@ -7,3 +7,5 @@ dist/
 data-build/local_paths.json
 __pycache__/
 data-build/.cache/
+.taste-skill/
+shots/

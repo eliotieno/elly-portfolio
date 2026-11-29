@@ -1,11 +1,11 @@
 /* The whole palette: a spruce-black ground, paper-coloured ink and one leaf green. --muted and --line are mixes of
    the two neutrals. --warm is ochre, kept for the far end of a scale and for a second series. --water is only for maps. */
 :root {
-  --bg: #0c1311;
-  --ink: #f1ecde;
-  --accent: #8fd18a;
-  --warm: #e3a657;
-  --water: #16303a;
+  --bg: #f6f2e6;
+  --ink: #0c1311;
+  --accent: #1f5f3a;
+  --warm: #c0782a;
+  --water: #c9dbdc;
   --muted: color-mix(in srgb, var(--ink) 62%, var(--bg));
   --line: color-mix(in srgb, var(--ink) 15%, var(--bg));
   --panel: color-mix(in srgb, var(--ink) 4.5%, var(--bg));
@@ -18,7 +18,7 @@
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --section: clamp(4rem, 10vw, 9rem);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /* Pages cross-fade into each other where the browser supports it. */

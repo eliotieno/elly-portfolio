@@ -1,0 +1,362 @@
+---
+// The home page hero's map: the nursery network over real terrain, drawn light like a paper map.
+// One layer, the walking-limit switch, pop-ups, and the project-area link to the dashboard below.
+import '../../styles/map.css';
+---
+
+<div class="fmap" data-fmap>
+  <div class="fmap__map" data-map role="region" aria-label="Interactive map of farms and the tree nurseries they walk to"></div>
+  <fieldset class="fmap__seg" data-limit-pick>
+    <legend>Longest walk to a nursery</legend>
+    <span class="fmap__seg-label" aria-hidden="true">Longest walk</span>
+    <label><input type="radio" name="fmap-limit" value="30" checked /> 30 min</label>
+    <label><input type="radio" name="fmap-limit" value="20" /> 20 min</label>
+    <label><input type="radio" name="fmap-limit" value="10" /> 10 min</label>
+  </fieldset>
+  <div class="fmap__float">
+    <span class="fmap__float-label">Where should tree nurseries go?</span>
+    <span class="fmap__float-title" data-stat>264 nurseries put 18,055 farms within a 30-minute walk</span>
+  </div>
+</div>
+
+<style>
+  .fmap {
+    /* map.css reads these for pop-ups and controls: a light, paper-map version scoped to the frame. */
+    --bg: #fbf8f0;
+    --ink: #0c1311;
+    --accent: #1f5f3a;
+    --muted: #55594f;
+    --line: color-mix(in srgb, #0c1311 16%, #fbf8f0);
+    --sans: var(--font-text);
+    --display: var(--font-display);
+    position: absolute;
+    inset: 0;
+    background: #ece5d3;
+    color: var(--ink);
+  }
+
+  .fmap__map {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fmap__seg {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fbf8f0;
+    font: 500 13px/1 var(--font-text);
+    box-shadow: 0 2px 10px rgb(12 19 17 / 0.08);
+  }
+
+  .fmap__seg legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fmap__seg-label {
+    margin-right: 6px;
+    color: var(--muted);
+  }
+
+  .fmap__seg label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  /* The radio covers its label, see-through, so the focus ring sits on the control itself. */
+  .fmap__seg input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .fmap__seg input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .fmap__map :global(canvas:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .fmap__seg label:has(input:checked) {
+    background: #0c1311;
+    color: #fbf8f0;
+  }
+
+  .fmap__float {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: grid;
+    gap: 4px;
+    max-width: 300px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fbf8f0;
+    box-shadow: 0 2px 10px rgb(12 19 17 / 0.08);
+  }
+
+  .fmap__float-label {
+    color: var(--muted);
+    font: 500 13px/1.3 var(--font-text);
+  }
+
+  .fmap__float-title {
+    font: 400 20px/1.25 var(--font-display);
+  }
+
+  @media (max-width: 639px) {
+    .fmap__float,
+    .fmap__seg-label {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { addTerrain, boundsOf, furnish, loadMap, makeMap, num, popBody } from '../../lib/demo.js';
+
+  // The light palette: paper ground, spruce for short walks, ochre for long ones.
+  const PAPER = '#fbf8f0';
+  const INK = '#0c1311';
+  const NEAR = '#1f5f3a';
+  const MID = '#7a8f3a';
+  const FAR = '#c0782a';
+
+  // Repaint the dark basemap that demo.js loads into a paper map, layer by layer, by what each layer draws.
+  function lighten(map) {
+    for (const l of map.getStyle().layers) {
+      const id = l.id;
+      const set = (k, v) => {
+        try {
+          map.setPaintProperty(id, k, v);
+        } catch {}
+      };
+      if (l.type === 'background') set('background-color', '#ece5d3');
+      else if (l.type === 'fill') {
+        if (/water/.test(id)) set('fill-color', '#c9dbdc');
+        else if (/park|wood|forest|grass|landcover|landuse/.test(id)) set('fill-color', '#dfe2c8');
+        else if (/building/.test(id)) set('fill-color', '#e2d9c4');
+        else set('fill-color', '#e7dfcb');
+      } else if (l.type === 'line') {
+        if (/water|river|stream/.test(id)) set('line-color', '#a9c6c9');
+        else if (/boundary|admin/.test(id)) set('line-color', '#9a8f7a');
+        else set('line-color', '#fbf8f0');
+      } else if (l.type === 'symbol') {
+        set('text-color', /water/.test(id) ? '#5b8790' : '#4a4f45');
+        set('text-halo-color', 'rgba(251,248,240,0.9)');
+      }
+    }
+  }
+
+  const root = document.querySelector('[data-fmap]');
+  if (root) start(root);
+
+  async function start(root) {
+    const $ = (s) => root.querySelector(s);
+    const fc = (features) => ({ type: 'FeatureCollection', features });
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wide = matchMedia('(min-width: 1024px)').matches;
+    const pad = () => (wide ? { top: 72, bottom: 56, left: 340, right: 64 } : 24);
+    const UNIT = (u) => `Project area ${u + 1}`;
+    const FARM = (i) => `Farm ${i + 1}`;
+    const SITE = (s) => `Nursery ${s + 1}`;
+
+    const [lib, data] = await Promise.all([loadMap(), fetch('/data/nursery.json').then((r) => r.json())]);
+    const { gl } = lib;
+    const farmBounds = boundsOf(data.farms);
+    const map = makeMap(lib, $('[data-map]'), farmBounds, { fitBoundsOptions: { padding: pad() }, pitch: wide ? 30 : 0 });
+    furnish(map, gl, 'top-right');
+
+    let limit = '30';
+    let selected = null;
+    let popup = null;
+
+    function build(l) {
+      const sc = data.scenarios[l];
+      const served = sc.sites.map(() => []);
+      sc.assign.forEach((s, i) => served[s].push(i));
+      const farms = data.farms.map((c, i) => ({
+        type: 'Feature',
+        id: i,
+        properties: { i, u: data.unit[i], s: sc.assign[i], min: sc.min[i], m: sc.m[i] },
+        geometry: { type: 'Point', coordinates: c },
+      }));
+      const links = data.farms.map((c, i) => ({
+        type: 'Feature',
+        properties: { i, s: sc.assign[i], u: data.unit[i] },
+        geometry: { type: 'LineString', coordinates: [c, data.farms[sc.sites[sc.assign[i]]]] },
+      }));
+      const sites = sc.sites.map((f, s) => {
+        const mins = served[s].map((i) => sc.min[i]);
+        return {
+          type: 'Feature',
+          id: s,
+          properties: { s, n: mins.length, avg: mins.reduce((a, b) => a + b, 0) / (mins.length || 1), z: data.z[f], u: data.unit[f] },
+          geometry: { type: 'Point', coordinates: data.farms[f] },
+        };
+      });
+      return { farms: fc(farms), links: fc(links), sites: fc(sites), stats: sc.stats };
+    }
+
+    let cur = build(limit);
+    const walkColour = () => ['interpolate', ['linear'], ['get', 'min'], 0, NEAR, Number(limit) * 0.55, MID, Number(limit), FAR];
+    const unitOpacity = (on, off) => (selected === null ? on : ['case', ['==', ['get', 'u'], selected], on, off]);
+
+    function paintAll() {
+      map.setPaintProperty('farms', 'circle-color', walkColour());
+      map.setPaintProperty('farms', 'circle-opacity', unitOpacity(0.95, 0.15));
+      map.setPaintProperty('links', 'line-opacity', unitOpacity(0.28, 0.04));
+      map.setPaintProperty('sites', 'circle-opacity', unitOpacity(1, 0.3));
+      map.setPaintProperty('sites', 'circle-stroke-opacity', unitOpacity(1, 0.3));
+    }
+
+    function showStat() {
+      const s = cur.stats;
+      $('[data-stat]').textContent =
+        selected === null
+          ? limit === '30'
+            ? '264 nurseries put 18,055 farms within a 30-minute walk'
+            : `${num.format(s.sites)} nurseries keep every farm here within a ${limit}-minute walk`
+          : `${UNIT(selected)}: ${num.format(data.unit.filter((u) => u === selected).length)} farms, average walk ${s.avgMin} minutes`;
+    }
+
+    function setPopup(at, body) {
+      popup?.remove();
+      popup = new gl.Popup({ maxWidth: '18rem', offset: 12, focusAfterOpen: false }).setLngLat(at).setDOMContent(body).addTo(map);
+    }
+
+    const highlight = (key, v) => map.setFilter('links-hi', ['==', ['get', key ?? 's'], v ?? -1]);
+
+    function select(u, from) {
+      selected = u;
+      window.__unitSel = u;
+      paintAll();
+      showStat();
+      if (from !== 'map') {
+        const pts = data.farms.filter((_, i) => u === null || data.unit[i] === u);
+        map.fitBounds(boundsOf(pts), { padding: pad(), duration: reduced ? 0 : 1400 });
+      }
+      if (from !== 'dashboard') window.dispatchEvent(new CustomEvent('unit:select', { detail: { unit: u, from: 'map' } }));
+    }
+    window.addEventListener('unit:select', (e) => e.detail.from !== 'map' && select(e.detail.unit, 'dashboard'));
+
+    // The style is enough to repaint and add the farms; 'load' would also wait for every tile.
+    const init = () => {
+      lighten(map);
+      // The farms draw first; relief and contours go in under them when their tiles arrive.
+      addTerrain(map, gl, { relief: wide ? 1.3 : 0, contours: true })
+        .then(() => {
+          for (const l of map.getStyle().layers) {
+            if (l.type === 'hillshade') {
+              try {
+                map.setPaintProperty(l.id, 'hillshade-shadow-color', '#9c8f72');
+                map.setPaintProperty(l.id, 'hillshade-highlight-color', '#fffaf0');
+                map.setPaintProperty(l.id, 'hillshade-accent-color', '#b3a684');
+              } catch {}
+            }
+            if (/contour/.test(l.id) && l.type === 'line') map.setPaintProperty(l.id, 'line-color', '#b4a37f');
+            if (/contour/.test(l.id) && l.type === 'symbol') {
+              map.setPaintProperty(l.id, 'text-color', '#8a7a58');
+              map.setPaintProperty(l.id, 'text-halo-color', 'rgba(251,248,240,0.9)');
+            }
+          }
+          ['links', 'links-hi', 'farms', 'sites'].forEach((id) => map.getLayer(id) && map.moveLayer(id));
+        })
+        .catch(() => {});
+      map.addSource('links', { type: 'geojson', data: cur.links });
+      map.addSource('farms', { type: 'geojson', data: cur.farms });
+      map.addSource('sites', { type: 'geojson', data: cur.sites });
+      map.addLayer({ id: 'links', type: 'line', source: 'links', paint: { 'line-color': INK, 'line-width': 0.6, 'line-opacity': 0.28 } });
+      map.addLayer({ id: 'links-hi', type: 'line', source: 'links', filter: ['==', ['get', 's'], -1], paint: { 'line-color': NEAR, 'line-width': 1.8, 'line-opacity': 0.95 } });
+      map.addLayer({
+        id: 'farms',
+        type: 'circle',
+        source: 'farms',
+        paint: {
+          'circle-color': walkColour(),
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 2, 11, 3.4, 14, 7],
+          'circle-stroke-color': PAPER,
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 0.4, 12, 1],
+        },
+      });
+      map.addLayer({
+        id: 'sites',
+        type: 'circle',
+        source: 'sites',
+        paint: {
+          'circle-color': PAPER,
+          'circle-stroke-color': INK,
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 7, 1.4, 10, 2.2],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 2.8, 9, 4.6, 12, 8, 14, 11],
+        },
+      });
+      paintAll();
+      showStat();
+
+      map.on('click', (e) => {
+        const hit = map.queryRenderedFeatures(e.point, { layers: ['sites', 'farms'] });
+        if (!hit.length) return;
+        const f = hit[0];
+        const p = f.properties;
+        if (f.layer.id === 'sites') {
+          setPopup(f.geometry.coordinates, popBody(SITE(p.s), [['Farms served', num.format(p.n)], ['Average walk', `${Number(p.avg).toFixed(1)} minutes`], ['Ground height', `${num.format(p.z)} metres`]]));
+        } else {
+          const go = Object.assign(document.createElement('button'), { type: 'button', textContent: `Show ${UNIT(p.u).toLowerCase()} in the dashboard` });
+          go.addEventListener('click', () => {
+            select(p.u, 'map');
+            document.getElementById('dashboard')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+          });
+          setPopup(e.lngLat, popBody(FARM(p.i), [['Project area', String(p.u + 1)], ['Walks to', SITE(p.s)], ['Walk', `${Number(p.min).toFixed(1)} minutes`], ['Distance', `${num.format(p.m)} metres`]], go));
+        }
+      });
+      for (const id of ['farms', 'sites']) {
+        map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'));
+        map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''));
+      }
+      map.on('mousemove', 'sites', (e) => highlight('s', e.features[0].properties.s));
+      map.on('mouseleave', 'sites', () => highlight());
+
+      root.addEventListener('change', (e) => {
+        if (e.target.name !== 'fmap-limit') return;
+        limit = e.target.value;
+        cur = build(limit);
+        map.getSource('links').setData(cur.links);
+        map.getSource('farms').setData(cur.farms);
+        map.getSource('sites').setData(cur.sites);
+        popup?.remove();
+        highlight();
+        paintAll();
+        showStat();
+      });
+    };
+    if (map.isStyleLoaded()) init();
+    else map.once('style.load', init);
+  }
+</script>

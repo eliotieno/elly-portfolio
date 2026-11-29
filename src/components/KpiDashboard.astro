@@ -12,7 +12,7 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
 
 <section class="demo" data-kpi aria-labelledby="kpi-h">
   <div class="demo-head">
-    <h2 class="label" id="kpi-h">Four report pages, rebuilt on generated data</h2>
+    <h2 class="label" id="kpi-h">Four report pages</h2>
     <fieldset class="controls">
       <legend class="label">Page</legend>
       {
@@ -32,9 +32,9 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
         </select>
       </label>
       <label>
-        Project unit
+        Project area
         <select data-unit>
-          <option value="">All units</option>
+          <option value="">All areas</option>
           {data.units.map((u) => <option data-region={u.region}>{u.name}</option>)}
         </select>
       </label>
@@ -46,9 +46,6 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
     <div class="scroll" data-table></div>
     <noscript><p>The charts need JavaScript.</p></noscript>
   </div>
-  <p class="demo-foot label">
-    Generated farmers, visits and contracts, as at {asOf}. No real records, names or places.
-  </p>
 </section>
 
 <style>
@@ -105,10 +102,10 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
           ],
           charts: [
             ['Share of farmers visited this season, by project unit', bars(data.units.map((u) => [u.name, 1 - u.mix[3] / u.base, us.length < data.units.length && us.includes(u)]), { percent: true, left: 60 })],
-            ['Farmers by forms recorded this season', bars([['NEST only', mix[0]], ['ROOT only', mix[1]], ['NEST and ROOT', mix[2]], ['Not visited', mix[3], true]], { left: 110 })],
+            ['Farmers by forms recorded this season', bars([['Nursery form only', mix[0]], ['Planting form only', mix[1]], ['Both forms', mix[2]], ['Not visited', mix[3], true]], { left: 110 })],
           ],
           table: {
-            head: ['Project unit', 'Region', 'Farmers', 'NEST only', 'ROOT only', 'Both', 'Not visited', 'Visited', 'Visit days'],
+            head: ['Project area', 'Region', 'Farmers', 'Nursery form only', 'Planting form only', 'Both', 'Not visited', 'Visited', 'Visit days'],
             rows: us.map((u) => [u.name, u.region, u.base, ...u.mix, share(u.base - u.mix[3], u.base), u.visitDays]),
           },
         };
@@ -128,12 +125,12 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
             ['Average outplanting complete', withRoot ? `${(tot('completeSum') / withRoot).toFixed(0)}%` : 'n/a'],
           ],
           charts: [
-            ['Weekly NEST and ROOT visits', stacked(weeks.flatMap((w, i) => [[w, 'NEST', nestW[i]], [w, 'ROOT', rootW[i]]]), ['NEST', 'ROOT'], { interval: 'week' })],
-            ['Farmers by planting stage, from each latest ROOT record', bars([['Not started', stage[0]], ['In progress', stage[1]], ['Finished', stage[2], true], ['No ROOT record', stage[3]]], { left: 110 })],
-            ['Planting challenges, share of ROOT visits', bars(data.challenges.map((c, i) => [c, challenge[i] / (tot('rootVisits') || 1)]), { percent: true })],
+            ['Weekly visits, nursery and planting forms', stacked(weeks.flatMap((w, i) => [[w, 'Nursery form', nestW[i]], [w, 'Planting form', rootW[i]]]), ['Nursery form', 'Planting form'], { interval: 'week' })],
+            ['Farmers by planting stage, from each latest planting record', bars([['Not started', stage[0]], ['In progress', stage[1]], ['Finished', stage[2], true], ['No planting record', stage[3]]], { left: 110 })],
+            ['Planting challenges, share of planting visits', bars(data.challenges.map((c, i) => [c, challenge[i] / (tot('rootVisits') || 1)]), { percent: true })],
           ],
           table: {
-            head: ['Project unit', 'Region', 'Not started', 'In progress', 'Finished', 'No ROOT record', 'Trees outplanted'],
+            head: ['Project area', 'Region', 'Not started', 'In progress', 'Finished', 'No planting record', 'Trees outplanted'],
             rows: us.map((u) => [u.name, u.region, ...u.stage, u.trees]),
           },
         };
@@ -161,7 +158,7 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
             ['Contract exceptions', bars(['Void', 'ID not matching', 'ID small typo', 'Name not matching', 'Name small typo', 'Paused'].map((l, i) => [l, exc[i]]), { left: 130 })],
           ],
           table: {
-            head: ['Project unit', 'Region', 'Farmers', 'Signed', 'Signed share', 'Void', 'ID not matching', 'ID small typo', 'Name not matching', 'Name small typo', 'Paused'],
+            head: ['Project area', 'Region', 'Farmers', 'Signed', 'Signed share', 'Void', 'ID not matching', 'ID small typo', 'Name not matching', 'Name small typo', 'Paused'],
             rows: us.map((u) => [u.name, u.region, u.base, sum(u.signedD), share(sum(u.signedD), u.base), ...u.exceptions]),
           },
         };
@@ -178,7 +175,7 @@ const asOf = new Date(data.asOf).toLocaleDateString('en-GB', { day: 'numeric', m
             ['Time spent in presumed inactive', stacked(data.buckets.flatMap((b, i) => [[b, 'Moved on', spell[1][i]], [b, 'Still presumed inactive', spell[0][i]]]), ['Moved on', 'Still presumed inactive'], { horizontal: true, left: 120 })],
           ],
           table: {
-            head: ['Project unit', 'Region', 'Presumed inactive', 'Awaiting back check', 'Back check attempted', 'Checked, still inactive', 'Confirmed inactive'],
+            head: ['Project area', 'Region', 'Presumed inactive', 'Awaiting back check', 'Back check attempted', 'Checked, still inactive', 'Confirmed inactive'],
             rows: us.map((u) => [u.name, u.region, u.status[2], u.pipe[0], u.pipe[1], u.pipe[2], u.status[3]]),
           },
         };

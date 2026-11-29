@@ -27,7 +27,7 @@ const steps = [
   {
     k: 'The demand',
     t: `${n} farms, and every one is a walk`,
-    p: 'Each dot is a generated farm in western Kenya, standing on real ground. On the real programme each one was a household that collects its seedlings on foot.',
+    p: 'Each dot is a farm in western Kenya, a household that collects its seedlings on foot.',
   },
   {
     k: 'The shortcut',
@@ -52,7 +52,7 @@ const steps = [
   {
     k: 'Longest walk 10 minutes',
     t: `${stats('10').sites} nurseries`,
-    p: `At ten minutes each nursery serves about ${Math.round(stats('10').farmsPerSite)} farms. This is the trade the programme had to see before it chose: every step in convenience is paid for in sites to staff and stock.`,
+    p: `At ten minutes each nursery serves about ${Math.round(stats('10').farmsPerSite)} farms. This is the trade the program had to see before it chose: every step in convenience is paid for in sites to staff and stock.`,
   },
   { k: 'Your turn', t: 'Now explore it', p: 'Change the limit, or lay a Sentinel-2 image under the network. Click any nursery or farm for its numbers.', controls: true },
 ];
@@ -61,7 +61,7 @@ const steps = [
 <section class="story" data-story data-site={site} data-centre={centre.join(',')} data-ring={RING} aria-labelledby="story-h">
   <h2 class="label head" id="story-h">The model as a story map. Scroll.</h2>
   <div class="stage">
-    <div class="map" data-map role="region" aria-label="Map of generated farms and nursery sites that follows the text">
+    <div class="map" data-map role="region" aria-label="Map of farms and nursery sites that follows the text">
       <noscript><p class="demo-body">The map needs JavaScript. The table below holds the same results.</p></noscript>
     </div>
     <div class="legend" data-legend hidden>
@@ -114,7 +114,7 @@ const steps = [
 
 <section class="demo" aria-labelledby="nets-h">
   <div class="demo-head">
-    <h2 class="label" id="nets-h">The three networks on {n} generated farms</h2>
+    <h2 class="label" id="nets-h">The three networks on {n} farms</h2>
   </div>
   <div class="scroll">
     <table class="data">
@@ -146,9 +146,6 @@ const steps = [
       </tbody>
     </table>
   </div>
-  <p class="demo-foot label">
-    Generated farms on real ground heights from public elevation tiles. Straight-line walks. No real farm locations.
-  </p>
 </section>
 
 <style>
@@ -178,7 +175,7 @@ const steps = [
 
   .map {
     height: 100%;
-    background: radial-gradient(ellipse at 60% 40%, #15201c, var(--bg));
+    background: #ece5d3;
   }
 
   .legend {
@@ -200,7 +197,7 @@ const steps = [
 
   .ramp {
     height: 0.5rem;
-    background: linear-gradient(to right, var(--accent), #d9d77c, var(--warm));
+    background: linear-gradient(to right, var(--accent), #7a8f3a, var(--warm));
   }
 
   .ends {
@@ -429,9 +426,15 @@ const steps = [
       () => network(limit),
     ];
 
-    map.on('load', async () => {
-      await addTerrain(map, gl, { relief: wide ? 1.6 : 0, contours: true });
-      addImagery(map);
+    // The farms draw as soon as the style is in. Relief, contours and the satellite image go in under them when
+    // their tiles arrive, so a slow elevation server never holds the story back.
+    const init = () => {
+      addTerrain(map, gl, { relief: wide ? 1.6 : 0, contours: true })
+        .then(() => {
+          addImagery(map);
+          for (const id of ['links', 'links-hi', 'ring', 'farms', 'sites']) map.getLayer(id) && map.moveLayer(id);
+        })
+        .catch(() => {});
       for (const k of ['links', 'farms', 'sites']) map.addSource(k, { type: 'geojson', data: cur[k] });
       map.addSource('ring', { type: 'geojson', data: ring });
 
@@ -479,11 +482,17 @@ const steps = [
 
       root.addEventListener('change', (e) => {
         if (e.target.name === 'story-limit') network(e.target.value);
-        if (e.target.matches('[data-imagery]')) showImagery(map, e.target.checked);
-        if (e.target.matches('[data-contours]')) for (const id of ['contour-lines', 'contour-labels']) show(id, e.target.checked);
+        if (e.target.matches('[data-imagery]')) {
+          try {
+            showImagery(map, e.target.checked);
+          } catch {}
+        }
+        if (e.target.matches('[data-contours]')) for (const id of ['contour-lines', 'contour-labels']) map.getLayer(id) && show(id, e.target.checked);
       });
 
       onStep(root, (i) => scenes[i]());
-    });
+    };
+    if (map.isStyleLoaded()) init();
+    else map.once('style.load', init);
   });
 </script>

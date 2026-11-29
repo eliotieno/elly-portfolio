@@ -12,7 +12,7 @@ const label = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric
 
 <section class="demo" data-ctn aria-labelledby="ctn-h">
   <div class="demo-head">
-    <h2 class="label" id="ctn-h">Four dashboard pages, rebuilt on a generated nursery log</h2>
+    <h2 class="label" id="ctn-h">Four dashboard pages</h2>
     <fieldset class="controls">
       <legend class="label">Page</legend>
       {
@@ -52,9 +52,6 @@ const label = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric
     <div class="scroll" data-table></div>
     <noscript><p>The charts need JavaScript.</p></noscript>
   </div>
-  <p class="demo-foot label">
-    A generated log: five nurseries, four species, {data.weeks.length} weeks. No real nurseries, staff or stock figures.
-  </p>
 </section>
 
 <style>

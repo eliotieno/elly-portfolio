@@ -9,7 +9,7 @@ const pages = [
   'Site visits',
   'Site visit follow-up',
   'Outplanting operations',
-  'EOS and LOG',
+  'End of season and logistics',
   'Contracts',
   'Farmer status',
   'Project and team oversight',
@@ -21,11 +21,11 @@ const pages = [
 <CaseStudy
   slug="program-kpi"
   facts={[
-    ['Where', 'Trees for the Future, Kenya'],
-    ['Tools', 'Power BI Desktop, Power Query, DAX'],
+    ['Where', 'Kenya'],
+    ['Tools', 'Power BI Desktop, Power Query, DAX (Power BI formulas)'],
     ['Source', 'Salesforce, read directly, plus one SharePoint sheet'],
   ]}
->  <PowerBIEmbed slug="program-kpi" title="Program KPI" />
+>  <PowerBIEmbed slug="program-kpi" title="Program performance" />
 
 
   <section class="split">
@@ -43,8 +43,8 @@ const pages = [
     <h2 class="label">What I did</h2>
     <div class="prose">
       <p>
-        The model reads Salesforce directly through Power Query: farmers, project units, contracts, farmer status
-        history, site visits, farm polygons and the two field forms, NEST for nurseries and ROOT for outplanting. One
+        The model reads Salesforce directly through Power Query: farmers, project areas, contracts, farmer status
+        history, site visits, farm polygons and the two field forms, one for nurseries and one for tree planting. One
         signing attendance sheet comes from SharePoint. Nothing is pasted in by hand. The model has 32 tables, 24
         relationships and 345 measures.
       </p>
@@ -55,12 +55,12 @@ const pages = [
           visits.
         </li>
         <li>
-          Tree totals and outplanting completion use each farmer's latest ROOT record. Adding up every past snapshot
+          Tree totals and outplanting completion use each farmer's latest planting record. Adding up every past snapshot
           would count the same trees repeatedly.
         </li>
         <li>
           Contract signing is measured against active and reinstated farmers only, so farmers who have left the
-          programme do not pull the percentage down.
+          program do not pull the percentage down.
         </li>
         <li>
           Planting challenges arrive from Salesforce as one multi-select text field. The model splits it, so each
@@ -68,7 +68,7 @@ const pages = [
         </li>
       </ul>
       <p>
-        The Kenya report has {pages.length} pages: {pages.join(', ').toLowerCase().replace('eos and log', 'EOS and LOG')}. Every page
+        The Kenya report has {pages.length} pages: {pages.join(', ').toLowerCase()}. Every page
         prints when Salesforce was last pulled and the time of the newest record, so a stale refresh is visible. A
         Uganda report runs on the same model, and a script copies new shared pages across to it.
       </p>
@@ -85,8 +85,8 @@ const pages = [
     <h2 class="label">Reading the demo</h2>
     <div class="prose">
       <p>
-        This is a web rebuild of four of those pages on generated data: farmer support and visits, outplanting
-        operations, contracts and farmer status. The region and project unit filters work across all four, as the
+        This is a web version of four of those pages: farmer support and visits, outplanting
+        operations, contracts and farmer status. The region and project area filters work across all four, as the
         slicers do in the report. Pages that list individual farmers or staff are left out.
       </p>
     </div>
@@ -96,12 +96,12 @@ const pages = [
     <h2 class="label">Result</h2>
     <div class="prose">
       <p>
-        Every KPI in the programme's KPI document is implemented as a measure, and the totals were reconciled against
+        Every performance indicator in the program's indicator list is a measure, and the totals were reconciled against
         the live data. The report package passed Power BI's report-format validator with no errors or warnings.
       </p>
       <p>
         The pages carry their own data quality counts: site visits with no date or a date in the future, farms without
-        exactly one current polygon, and EOS and LOG records with issues. Each count comes with the list of records
+        exactly one current polygon, and end-of-season and logistics records with issues. Each count comes with the list of records
         behind it, so field staff can fix them at the source.
       </p>
     </div>

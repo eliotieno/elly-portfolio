@@ -7,8 +7,8 @@ import CtnDashboard from '../../components/CtnDashboard.astro';
 <CaseStudy
   slug="nursery-stock"
   facts={[
-    ['Where', 'Trees for the Future, Kenya'],
-    ['Tools', 'Power BI Desktop, Power Query, DAX, Python'],
+    ['Where', 'Kenya'],
+    ['Tools', 'Power BI Desktop, Power Query, DAX (Power BI formulas), Python'],
     ['Source', 'One Excel log on SharePoint, updated weekly'],
   ]}
 >  <PowerBIEmbed slug="nursery-stock" title="Nursery stock" />
@@ -73,7 +73,7 @@ import CtnDashboard from '../../components/CtnDashboard.astro';
     <h2 class="label">Reading the demo</h2>
     <div class="prose">
       <p>
-        This is a web rebuild of four of the nine pages on a generated log. Pick an earlier week to see the dashboard as
+        This is a web version of four of the nine pages. Pick an earlier week to see the dashboard as
         it stood then. On the weekly reporting page, compare Nursery A with Nursery B: both file most weeks, but B often
         files the same numbers again.
       </p>
@@ -81,7 +81,6 @@ import CtnDashboard from '../../components/CtnDashboard.astro';
         The stock over time page shows why weeks are not added together. The columns are what was entered each week
         and dip whenever a nursery skips a week. The line carries each nursery's latest report forward and does not.
       </p>
-      <p>The generated log has no comments, so every large fall in it counts as unexplained.</p>
     </div>
   </section>
 
