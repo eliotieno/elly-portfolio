@@ -1,0 +1,117 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import TerritoryReview from '../../components/TerritoryReview.astro';
+import scene from '../../data/territory.json';
+
+const s = scene.stats;
+const n = new Intl.NumberFormat('en-GB').format;
+---
+
+<CaseStudy
+  slug="territory-intake"
+  facts={[
+    ['Status', 'Prototype, August 2026, on invented data'],
+    ['Tools', 'Python, GeoPandas, Shapely, pyproj, openpyxl, pywebview'],
+    ['Inputs', 'Shapefile, GeoPackage and GeoJSON in three coordinate systems'],
+  ]}
+>
+  <section class="split">
+    <h2 class="label">Problem</h2>
+    <div class="prose">
+      <p>
+        Funders that support community land rights collect territory maps from many partner organisations. Each partner
+        sends its own file format, coordinate system and column names. Some maps may not be shared outside the funder
+        at all, because the community has not agreed to it.
+      </p>
+      <p>
+        Most boundary checking tools were written for farm plots, where a plot inside a national park is an error to
+        fix. A community territory is different. It often predates the park, and an overlap with a mining concession is
+        often the reason the community asked for support. A tool that files that overlap as an error has taken a side.
+      </p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="label">What I did</h2>
+    <div class="prose">
+      <p>
+        I built a desktop prototype in Python that reviews a partner submission and writes the review up. It never edits
+        a boundary and never approves anything. It flags, and a person decides.
+      </p>
+      <p>
+        It reads each file and tests the coordinate system three ways, then logs every conversion with its stated
+        accuracy. Converting Arc 1960 to WGS 84 moves every boundary in a file by about 35 m, which matters when
+        overlaps are measured in hectares. Each partner's column names are mapped to one shared schema through a small
+        profile file, so nobody has to rename a column to submit. Areas are computed on the ellipsoid, because a large
+        territory can cross a UTM zone.
+      </p>
+      <p>
+        Two questions are answered separately. Is the data sound? And has the community agreed to it being shared? A
+        record leaves the machine only if both answers are yes. Overlaps with protected areas, concessions, state forest
+        and other territories are measured and named, and never change either answer. Which check counts as a defect
+        and which as a finding sits in a profile file a reviewer can read, not in the code.
+      </p>
+    </div>
+  </section>
+
+  <section class="demo" aria-labelledby="try-h">
+    <div class="demo-head">
+      <h2 class="label" id="try-h">Step through one review</h2>
+    </div>
+    <TerritoryReview />
+  </section>
+
+  <section class="split">
+    <h2 class="label">Reading the map</h2>
+    <div class="prose">
+      <p>
+        The country, the partners, the territories and the reference layers are all invented, and the map has no
+        coordinates. The shapes and verdicts come from the prototype's own run on its test data. Each partner was given
+        problems on purpose: a boundary that crosses itself, an ID used twice, a missing tenure status, a consent marked
+        granted with no document behind it, a garbled place name.
+      </p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="label">Result</h2>
+    <div class="prose">
+      <p>
+        Of {s.records} records, {s.accepted} passed the data checks and {s.shareable} had consent to share. {s.released}
+        passed both and were released; {s.withheld} were held. The release dropped {s.dropped} internal attributes, and
+        a redaction file lists every record held back and why.
+      </p>
+      <p>
+        The accepted territories cover {n(s.net)} ha. A plain sum gives {n(s.gross)} ha, because {n(s.double)} ha is
+        claimed by two territories and would be counted twice.
+      </p>
+      <p>
+        Each partner gets back a workbook listing only its own defects, in plain language. Overlaps and reviewer notes
+        stay internal. A test plants {s.checks} known problems in the data and checks that each one is caught, that no
+        overlap caused a record to be returned and that nothing without consent was released. It passed again on 13
+        December 2026.
+      </p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="label">Limits</h2>
+    <div class="prose">
+      <p>
+        It does not decide whether an overlap is legitimate, and no desk check can confirm that a boundary is where the
+        community says it is. It takes the tenure status as submitted. A finding is only as good as the reference layer
+        behind it, so the run records which layers were used and which were skipped.
+      </p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2 class="label">Next steps</h2>
+    <div class="prose">
+      <p>
+        Run it on real submissions, with real protected area and concession layers, under a data-sharing agreement, and
+        set the overlap thresholds with the people who review the results.
+      </p>
+    </div>
+  </section>
+</CaseStudy>

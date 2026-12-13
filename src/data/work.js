@@ -15,6 +15,13 @@ export const work = [
     stat: ['3', 'lists: confirm, review, fix'],
   },
   {
+    slug: 'territory-intake',
+    title: 'Reviewing territory maps from partners',
+    text: 'A desktop prototype that checks community territory maps sent by partner organisations, measures what they overlap and decides what may be shared. Built and tested on invented data.',
+    meta: 'Python, GeoPandas, pyproj, desktop app',
+    stat: ['10 of 18', 'records cleared to share'],
+  },
+  {
     slug: 'program-kpi',
     title: 'A farming program dashboard',
     text: 'One Power BI model, read straight from the program database in Salesforce, that took over from two spreadsheets updated by hand: 32 tables, 345 measures.',

@@ -1,0 +1,574 @@
+---
+// Territory Intake, drawn from the prototype's own synthetic run (src/data/territory.json, built by
+// data-build/make_territory.py). One SVG, no map tiles: the country is invented and no coordinates ship.
+// Five steps walk through a review. Every territory and every ledger row can be picked to read its record.
+import scene from '../data/territory.json';
+
+const { w, h, stats, layers, records } = scene;
+const fmt = new Intl.NumberFormat('en-GB');
+const steps = [
+  ['sent', 'What arrived'],
+  ['sits', 'Where it sits'],
+  ['data', 'Data checks'],
+  ['consent', 'Consent'],
+  ['out', 'What leaves'],
+];
+const order = { protected: 0, forest: 1, logging: 2, mining: 3, admin: 4 };
+const ref = [...layers].sort((a, b) => order[a.kind] - order[b.kind]);
+// Records for the client script: everything except the drawing.
+const brief = records.map(({ d, ov, rel, label, ...r }) => r);
+---
+
+<div class="tr" data-tr>
+  <div class="tr__bar">
+    <div class="tr__steps" role="group" aria-label="Choose a step of the review">
+      {
+        steps.map(([k, label], i) => (
+          <button type="button" data-step={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="tr__n">{i + 1}</span> {label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="tr__say" data-say aria-live="polite">
+    18 boundaries from three partners, in three file formats and three coordinate systems.
+  </p>
+
+  <div class="tr__body">
+    <figure class="tr__map">
+      <svg viewBox={`0 0 ${w} ${h}`} role="group" aria-labelledby="tr-desc" data-step-now="sent">
+        <desc id="tr-desc">
+          A map of 18 invented community territories submitted by three partner organisations, labelled A, B and C, drawn over invented protected
+          areas, mining and logging concessions and state forest. Pick a territory to read its record.
+        </desc>
+        <defs>
+          <pattern id="tr-pa" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="5" cy="5" r="3.2" fill="#5f7f4c" fill-opacity="0.32" />
+            <circle cx="14" cy="13" r="3.8" fill="#5f7f4c" fill-opacity="0.26" />
+          </pattern>
+          <pattern id="tr-mine" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 5h10" stroke="#a5611c" stroke-opacity="0.38" stroke-width="1.4" />
+          </pattern>
+          <pattern id="tr-log" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <path d="M0 6h12" stroke="#7a6a48" stroke-opacity="0.3" stroke-width="1.2" />
+          </pattern>
+          <pattern id="tr-ov" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 3.5h7" stroke="#0c1311" stroke-opacity="0.72" stroke-width="1.6" />
+          </pattern>
+          <pattern id="tr-held" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <path d="M0 4h8" stroke="#0c1311" stroke-opacity="0.35" stroke-width="1.2" />
+          </pattern>
+        </defs>
+
+        <rect width={w} height={h} fill="#f3eddf" />
+
+        <g class="tr__ref" aria-hidden="true">
+          {
+            ref.map((l) => (
+              <path
+                d={l.d}
+                class={`ref ref--${l.kind}`}
+                fill={{ protected: 'url(#tr-pa)', mining: 'url(#tr-mine)', logging: 'url(#tr-log)', forest: '#dfe6d2', admin: 'none' }[l.kind]}
+              >
+                <title>{l.name}</title>
+              </path>
+            ))
+          }
+        </g>
+
+        <g class="tr__terr">
+          {
+            records.map((r) => (
+              <g
+                class="t"
+                data-n={r.n}
+                data-ok={String(r.accepted)}
+                data-share={String(r.shareable)}
+                data-out={String(r.released)}
+                tabindex="0"
+                role="button"
+                aria-label={`Territory ${r.id}, partner ${r.partner}`}
+              >
+                <path class="t__shape" d={r.d} />
+                {r.ov && <path class="t__ov" d={r.ov} />}
+                {r.rel?.d && <path class="t__rel" d={r.rel.d} />}
+                {r.rel?.pt && <circle class="t__pt" cx={r.rel.pt[0]} cy={r.rel.pt[1]} r="8" />}
+              </g>
+            ))
+          }
+        </g>
+        <g class="tr__labels" aria-hidden="true">
+          {
+            records
+              .filter((r, i) => records.findIndex((x) => x.id === r.id) === i)
+              .map((r) => (
+                <text x={r.label[0]} y={r.label[1]} data-n={r.n} data-pt={r.rel?.pt ? "" : undefined}>
+                  {r.id}
+                </text>
+              ))
+          }
+        </g>
+      </svg>
+      <figcaption class="tr__key" data-key>
+        <span class="k k--pa">Protected area</span>
+        <span class="k k--forest">State forest</span>
+        <span class="k k--log">Logging concession</span>
+        <span class="k k--mine">Mining concession</span>
+        <span class="k k--step k--ov" data-for="sits">Overlap, measured</span>
+        <span class="k k--step k--ok" data-for="data out">Passed / released</span>
+        <span class="k k--step k--back" data-for="data">Returned to partner</span>
+        <span class="k k--step k--held" data-for="consent out">No consent / withheld</span>
+      </figcaption>
+    </figure>
+
+    <aside class="tr__side">
+      <div class="tr__card" data-card>
+        <p class="label">Record</p>
+        <p class="tr__hint">Pick a territory on the map or a row below.</p>
+      </div>
+
+      <div class="tr__tally" aria-label="Totals">
+        <div><span class="tr__big">{stats.accepted}</span><span>of 18 pass the data checks</span></div>
+        <div><span class="tr__big">{stats.shareable}</span><span>of 18 have consent to share</span></div>
+        <div><span class="tr__big tr__big--g">{stats.released}</span><span>pass both and are released</span></div>
+      </div>
+
+      <table class="tr__ledger">
+        <caption class="label">All 18 records</caption>
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Data</th><th scope="col">Consent</th><th scope="col">Out</th></tr>
+        </thead>
+        <tbody>
+          {
+            records.map((r) => (
+              <tr data-n={r.n} tabindex="0">
+                <th scope="row">{r.id}</th>
+                <td class={r.accepted ? 'y' : 'n'}>{r.accepted ? 'Pass' : 'Fix'}</td>
+                <td class={r.shareable ? 'y' : 'n'}>{r.shareable ? 'Yes' : r.consent}</td>
+                <td class={r.released ? 'y' : 'n'}>{r.released ? r.as : 'Held'}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </aside>
+  </div>
+
+  <script type="application/json" data-records set:html={JSON.stringify({ records: brief, stats })} />
+</div>
+
+<style>
+  .tr {
+    display: grid;
+    gap: 14px;
+  }
+
+  .tr__bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tr__steps {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tr button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, #0c1311 16%, transparent);
+    border-radius: 8px;
+    background: transparent;
+    color: #55594f;
+    font: 500 13px/1 var(--sans);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .tr button:hover {
+    color: #0c1311;
+  }
+
+  .tr button[aria-pressed='true'] {
+    background: #0c1311;
+    border-color: #0c1311;
+    color: #fbf8f0;
+  }
+
+  .tr button:focus-visible,
+  .t:focus-visible,
+  .tr__ledger tr:focus-visible {
+    outline: 2px solid #1f5f3a;
+    outline-offset: 2px;
+  }
+
+  .tr__n {
+    opacity: 0.55;
+    margin-right: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr__say {
+    margin: 0;
+    min-height: 2.7em;
+    max-width: 52ch;
+    font: 400 clamp(17px, 1.6vw, 20px)/1.35 var(--display);
+  }
+
+  .tr__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+    gap: clamp(14px, 2.5vw, 32px);
+    align-items: start;
+  }
+
+  .tr__map {
+    margin: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  /* Reference layers */
+  .ref {
+    stroke-width: 1;
+    transition: opacity 0.4s var(--ease);
+  }
+  .ref--protected { stroke: #5f7f4c; stroke-opacity: 0.55; }
+  .ref--forest { stroke: #8fa27a; stroke-opacity: 0.6; }
+  .ref--logging { stroke: #7a6a48; stroke-opacity: 0.45; }
+  .ref--mining { stroke: #a5611c; stroke-opacity: 0.55; }
+  .ref--admin { stroke: #6d6352; stroke-opacity: 0.4; stroke-dasharray: 2 5; fill: none; }
+
+  /* Territories */
+  .t {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .t__shape {
+    pointer-events: all;
+    fill: #fbf8f0;
+    fill-opacity: 0.55;
+    stroke: #0c1311;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    transition: fill 0.45s var(--ease), fill-opacity 0.45s var(--ease), stroke 0.45s var(--ease), opacity 0.45s var(--ease);
+  }
+
+  .t__ov,
+  .t__rel,
+  .t__pt {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease);
+  }
+
+  .t__ov { fill: url(#tr-ov); stroke: #0c1311; stroke-width: 0.8; }
+  .t__rel { fill: #1f5f3a; fill-opacity: 0.5; stroke: #1f5f3a; stroke-width: 2; stroke-linejoin: round; }
+  .t__pt { fill: #1f5f3a; stroke: #fbf8f0; stroke-width: 2.5; }
+
+  .t:hover .t__shape,
+  .t.is-on .t__shape {
+    stroke-width: 3;
+  }
+
+  /* Step 2: overlaps shown, verdicts untouched */
+  [data-step-now='sits'] .t__ov { opacity: 1; }
+  [data-step-now='sits'] .t__shape { fill-opacity: 0.25; }
+
+  /* Step 3: data checks */
+  [data-step-now='data'] [data-ok='true'] .t__shape { fill: #1f5f3a; fill-opacity: 0.32; stroke: #1f5f3a; }
+  [data-step-now='data'] [data-ok='false'] .t__shape { fill: #c0782a; fill-opacity: 0.22; stroke: #a5611c; stroke-dasharray: 6 4; }
+
+  /* Step 4: consent */
+  [data-step-now='consent'] [data-share='true'] .t__shape { fill: #1f5f3a; fill-opacity: 0.32; stroke: #1f5f3a; }
+  [data-step-now='consent'] [data-share='false'] .t__shape { fill: url(#tr-held); fill-opacity: 1; stroke: #0c1311; stroke-dasharray: 2 4; }
+
+  /* Step 5: only what is released, in the form it is released in */
+  [data-step-now='out'] .t__shape { fill: url(#tr-held); fill-opacity: 0.5; stroke: #0c1311; stroke-opacity: 0.3; stroke-dasharray: 2 4; }
+  [data-step-now='out'] [data-out='true'] .t__shape { fill: none; stroke-opacity: 0.25; }
+  [data-step-now='out'] .t__rel,
+  [data-step-now='out'] .t__pt { opacity: 1; }
+  [data-step-now='out'] .ref { opacity: 0.35; }
+
+  [data-step-now='out'] .tr__labels text[data-pt] {
+    transform: translateY(20px);
+  }
+
+  .tr__labels text {
+    transition: transform 0.45s var(--ease);
+    font: 600 11px var(--sans);
+    fill: #0c1311;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    paint-order: stroke;
+    stroke: #f3eddf;
+    stroke-width: 3px;
+    pointer-events: none;
+    letter-spacing: 0.02em;
+  }
+
+  /* Key */
+  .tr__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font: 400 13px/1.3 var(--sans);
+    color: #55594f;
+  }
+
+  .k {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .k::before {
+    content: '';
+    width: 16px;
+    height: 12px;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+  }
+
+  .k--pa::before { background: #c9d3bd; border-color: #5f7f4c; }
+  .k--forest::before { background: #dfe6d2; border-color: #8fa27a; }
+  .k--log::before { background: repeating-linear-gradient(-45deg, #7a6a4860 0 1.5px, transparent 1.5px 5px); border-color: #7a6a48; }
+  .k--mine::before { background: repeating-linear-gradient(45deg, #a5611c70 0 1.5px, transparent 1.5px 5px); border-color: #a5611c; }
+  .k--ov::before { background: repeating-linear-gradient(45deg, #0c1311b0 0 1.5px, transparent 1.5px 4px); border-color: #0c1311; }
+  .k--ok::before { background: #1f5f3a55; border-color: #1f5f3a; }
+  .k--back::before { background: #c0782a38; border: 1px dashed #a5611c; }
+  .k--held::before { background: repeating-linear-gradient(-45deg, #0c131150 0 1.2px, transparent 1.2px 4px); border: 1px dashed #0c1311; }
+  .k--step { display: none; }
+  .k--step.on { display: inline-flex; }
+
+  /* Side panel */
+  .tr__side {
+    display: grid;
+    gap: 18px;
+  }
+
+  .tr__card {
+    min-height: 13.5rem;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  .tr__hint {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .tr__card :global(h3) {
+    margin: 0.35rem 0 0.15rem;
+    font: 500 1.45rem/1.1 var(--display);
+  }
+
+  .tr__card :global(.sub) {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .tr__card :global(dl) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .tr__card :global(dt) {
+    color: var(--muted);
+  }
+
+  .tr__card :global(dd) {
+    margin: 0;
+  }
+
+  .tr__card :global(.verdict-n) { color: #a5611c; }
+  .tr__card :global(.verdict-y) { color: #1f5f3a; }
+
+  .tr__card :global(ul) {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: 13.5px;
+    color: #3d4139;
+  }
+
+  .tr__card :global(li + li) {
+    margin-top: 2px;
+  }
+
+  .tr__tally {
+    display: grid;
+    gap: 8px;
+  }
+
+  .tr__tally div {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr;
+    align-items: baseline;
+    font-size: 14px;
+    color: #3d4139;
+  }
+
+  .tr__big {
+    font: 500 2rem/1 var(--display);
+    font-variant-numeric: tabular-nums;
+    color: #0c1311;
+  }
+
+  .tr__big--g {
+    color: #1f5f3a;
+  }
+
+  .tr__ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 13px/1.2 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr__ledger caption {
+    text-align: left;
+    padding-bottom: 6px;
+  }
+
+  .tr__ledger th,
+  .tr__ledger td {
+    padding: 5px 6px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .tr__ledger thead th {
+    color: var(--muted);
+    border-top: 0;
+  }
+
+  .tr__ledger tbody tr {
+    cursor: pointer;
+  }
+
+  .tr__ledger tbody tr:hover,
+  .tr__ledger tbody tr.is-on {
+    background: color-mix(in srgb, #1f5f3a 9%, transparent);
+  }
+
+  .tr__ledger td.n {
+    color: #a5611c;
+  }
+
+  .tr__ledger td.y {
+    color: #1f5f3a;
+  }
+
+  /* The map shrinks to a third of its size on a phone; keep the labels readable. */
+  @media (max-width: 600px) {
+    .tr__labels text {
+      font-size: 24px;
+      stroke-width: 6px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .tr__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tr__card {
+      min-height: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t__shape, .t__ov, .t__rel, .t__pt, .ref { transition: none; }
+  }
+</style>
+
+<script>
+  const fmt = new Intl.NumberFormat('en-GB');
+  const SAY = {
+    sent: '18 boundaries from three partners, in three file formats and three coordinate systems.',
+    sits: 'Overlaps with parks, concessions, forest and other territories are measured and named. They block nothing.',
+    data: '12 pass the data checks. 6 go back to the partner with a plain list of what to fix, and nothing else.',
+    consent: '16 have consent to share. 2 do not: one is pending and one was withheld.',
+    out: '10 pass both and are released. 8 stay internal. Restricted boundaries leave simplified, confidential ones as a single point.',
+  };
+
+  document.querySelectorAll('[data-tr]').forEach((root) => {
+    const { records } = JSON.parse(root.querySelector('[data-records]').textContent);
+    const svg = root.querySelector('svg');
+    const say = root.querySelector('[data-say]');
+    const card = root.querySelector('[data-card]');
+    let step = 'sent';
+
+    function setStep(k) {
+      step = k;
+      svg.dataset.stepNow = k;
+      say.textContent = SAY[k];
+      root.querySelectorAll('[data-step]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.step === k)));
+      root.querySelectorAll('.k--step').forEach((el) => el.classList.toggle('on', el.dataset.for.split(' ').includes(k)));
+    }
+
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    function show(n) {
+      const r = records.find((x) => x.n === n);
+      root.querySelectorAll('[data-n]').forEach((el) => el.classList.toggle('is-on', Number(el.dataset.n) === n));
+      const dup = records.filter((x) => x.id === r.id).length > 1;
+      const out = r.released
+        ? `Released, boundary ${r.as === 'full' ? 'in full' : r.as === 'centroid' ? 'as one point' : 'simplified'}`
+        : !r.accepted
+          ? 'Held: returned to partner'
+          : `Held: consent ${r.consent}`;
+      const ovs = r.overlaps.slice(0, 4).map((o) =>
+        `<li>Overlaps ${o.layer === 'territory' ? 'territory ' : ''}${esc(o.with)}: ${fmt.format(o.ha)} ha (${o.pct}%)${o.incidental ? ', incidental' : ''}</li>`);
+      card.innerHTML = `
+        <p class="label">Record ${r.n} of 18</p>
+        <h3>Territory ${esc(r.id)}</h3>
+        <p class="sub">Partner ${esc(r.partner)}, ${esc(r.method)}${r.valid ? `, ${fmt.format(r.ha)} ha` : ''}${dup ? '. This ID appears twice in the file' : ''}</p>
+        <dl>
+          <dt>Data checks</dt><dd class="${r.accepted ? 'verdict-y' : 'verdict-n'}">${r.accepted ? 'Passed' : esc(r.reason)}</dd>
+          <dt>Consent</dt><dd class="${r.shareable ? 'verdict-y' : 'verdict-n'}">${esc(r.consent)}</dd>
+          <dt>Sensitivity</dt><dd>${esc(r.sensitivity)}${r.undeclared ? ' (none declared, so the strictest class)' : ''}</dd>
+          <dt>Outcome</dt><dd class="${r.released ? 'verdict-y' : 'verdict-n'}">${out}</dd>
+        </dl>
+        ${r.garbled ? `<ul><li>The name field arrived as "${esc(r.garbled)}". The tool reports the likely value, "${esc(r.name)}", and leaves the data as sent.</li></ul>` : ''}
+        ${ovs.length ? `<ul>${ovs.join('')}</ul>` : ''}`;
+    }
+
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]');
+      if (b) return setStep(b.dataset.step);
+      const t = e.target.closest('.t, .tr__ledger tbody tr');
+      if (t) show(Number(t.dataset.n));
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const t = e.target.closest('.t, .tr__ledger tbody tr');
+      if (t) {
+        e.preventDefault();
+        show(Number(t.dataset.n));
+      }
+    });
+    root.querySelectorAll('.t').forEach((t) => t.addEventListener('mouseenter', () => show(Number(t.dataset.n))));
+    setStep('sent');
+  });
+</script>
