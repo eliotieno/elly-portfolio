@@ -8,7 +8,7 @@ import BoundaryScenes from '../../components/BoundaryScenes.astro';
   slug="polygon-qa"
   facts={[
     ['Where', 'Kenya and Uganda'],
-    ['Tools', 'Python, GeoPandas, Shapely, pywebview, PyInstaller'],
+    ['Tools', 'Python, GeoPandas, Shapely, pywebview, PyInstaller, ArcGIS API for Python'],
     ['Reference data', 'OpenStreetMap, geoBoundaries, Google Open Buildings'],
   ]}
 >
@@ -43,7 +43,8 @@ import BoundaryScenes from '../../components/BoundaryScenes.astro';
       <p>
         The checking rules are wrapped in a Windows desktop app so staff who do not use Python can run it. The app walks
         through three steps, downloads its own reference layers for the chosen area, and writes an Excel flag report, a
-        flagged map file and a run log.
+        flagged map file and a run log. A companion script uses the ArcGIS API for Python to publish the flagged layer to
+        ArcGIS Online and refresh it under the same item ID, so maps and dashboards built on it keep their links.
       </p>
     </div>
   </section>

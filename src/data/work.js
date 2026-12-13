@@ -16,8 +16,8 @@ export const work = [
   },
   {
     slug: 'territory-intake',
-    title: 'Reviewing territory maps from partners',
-    text: 'A desktop prototype that checks community territory maps sent by partner organisations, measures what they overlap and decides what may be shared. Built and tested on invented data.',
+    title: 'Territory Intake: reviewing territory maps from partners',
+    text: 'A desktop prototype that checks community territory maps sent by partner organisations, measures what they overlap and decides what may be shared. Built and tested on synthetic data.',
     meta: 'Python, GeoPandas, pyproj, desktop app',
     stat: ['10 of 18', 'records cleared to share'],
   },

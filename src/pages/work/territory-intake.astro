@@ -10,7 +10,8 @@ const n = new Intl.NumberFormat('en-GB').format;
 <CaseStudy
   slug="territory-intake"
   facts={[
-    ['Status', 'Prototype, August 2026, on invented data'],
+    ['Name', 'Territory Intake'],
+    ['Status', 'Prototype, August 2026, on synthetic data'],
     ['Tools', 'Python, GeoPandas, Shapely, pyproj, openpyxl, pywebview'],
     ['Inputs', 'Shapefile, GeoPackage and GeoJSON in three coordinate systems'],
   ]}
@@ -35,7 +36,7 @@ const n = new Intl.NumberFormat('en-GB').format;
     <h2 class="label">What I did</h2>
     <div class="prose">
       <p>
-        I built a desktop prototype in Python that reviews a partner submission and writes the review up. It never edits
+        I built Territory Intake, a desktop prototype in Python that reviews a partner submission and writes the review up. It never edits
         a boundary and never approves anything. It flags, and a person decides.
       </p>
       <p>
@@ -65,7 +66,7 @@ const n = new Intl.NumberFormat('en-GB').format;
     <h2 class="label">Reading the map</h2>
     <div class="prose">
       <p>
-        The country, the partners, the territories and the reference layers are all invented, and the map has no
+        The country, the partners, the territories and the reference layers are all synthetic, and the map has no
         coordinates. The shapes and verdicts come from the prototype's own run on its test data. Each partner was given
         problems on purpose: a boundary that crosses itself, an ID used twice, a missing tenure status, a consent marked
         granted with no document behind it, a garbled place name.
@@ -77,8 +78,8 @@ const n = new Intl.NumberFormat('en-GB').format;
     <h2 class="label">Result</h2>
     <div class="prose">
       <p>
-        Of {s.records} records, {s.accepted} passed the data checks and {s.shareable} had consent to share. {s.released}
-        passed both and were released; {s.withheld} were held. The release dropped {s.dropped} internal attributes, and
+        Of {s.records} records, {s.accepted} passed the data checks and {s.shareable} had consent to share.
+        {s.released} passed both and were released; {s.withheld} were held. The release dropped {s.dropped} internal attributes, and
         a redaction file lists every record held back and why.
       </p>
       <p>
